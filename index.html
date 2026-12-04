@@ -62,6 +62,14 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .sub{font-size:24px;font-weight:700;color:#cfe0f5;letter-spacing:2px}
 .desc{font-size:15px;line-height:1.75;color:#b9c8dc;margin:22px 0 26px}
 .btns{display:flex;gap:12px}
+.hintsel{margin:-6px 0 22px}
+.hintsel small{display:block;font-size:12px;letter-spacing:3px;color:#9fb1ca;margin-bottom:8px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{font-family:var(--font);text-align:left;background:rgba(255,255,255,.05);border:2px solid #34435e;color:#fff;padding:9px 11px;cursor:pointer;font-size:16px;font-weight:900;transition:border-color .15s,background .15s}
+.seg button i{display:block;font-style:normal;font-size:11px;font-weight:500;color:#9fb1ca;line-height:1.45;margin-top:3px}
+.seg button:hover{border-color:#5a6f93}
+.seg button.on{border-color:var(--gold);background:rgba(232,185,73,.12)}
+.seg button.on i{color:#e9d7a8}
 button.big{font-family:var(--font);font-size:18px;font-weight:900;padding:14px 24px;border:0;cursor:pointer;background:var(--gold);color:#1a2333;letter-spacing:1px;transition:transform .1s, filter .15s}
 button.big:hover{filter:brightness(1.08);transform:translateY(-2px)}
 button.big.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
@@ -135,7 +143,12 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="kicker">HKDSE 旅遊與款待 · 合作遊戲</div>
         <div class="title">真‧旅款<span>王</span></div>
         <div class="sub">酒店大混亂 · 前堂＋房務</div>
-        <p class="desc">客人一個接一個到達，有人要入住，有人要退房，退房後的房間又要盡快執好。<br>你們要按客人的需要配對房型、給對膳食券，還要按正確次序執房。<br>分工合作，3 分鐘內爭取最高分！</p>
+        <p class="desc" style="margin:18px 0 20px">客人一個接一個到達，有人要入住，有人要退房，退房後的房間又要盡快執好。<br>你們要按客人的需要配對房型、給對膳食券，還要按正確次序執房。<br>分工合作，3 分鐘內爭取最高分！</p>
+        <div class="hintsel"><small>提示程度</small><div class="seg" id="hintSeg">
+          <button data-h="easy">新手<i>卡片直接寫房型和膳食內容，閃出要去的位置</i></button>
+          <button data-h="normal">標準<i>只描述客人情況，自己判斷房型；有動作提示</i></button>
+          <button data-h="hard">專家<i>沒有動作提示，錯了只在覆盤才解釋</i></button>
+        </div></div>
         <div class="btns">
           <button class="big" id="b1">1 人玩<small>你＋NPC 隊友</small></button>
           <button class="big alt" id="b2">2 人同機<small>同一部電腦合作</small></button>
@@ -424,6 +437,13 @@ function buildBG(){
   c.save();c.globalAlpha=.16;c.fillStyle='#fff';c.font=`900 30px ${FONT}`;c.fillText('房務',HX0+300,CORR_Y0+70);c.font=`700 13px ${FONT}`;c.fillText('HOUSEKEEPING',HX0+366,CORR_Y0+69);c.restore();
 }
 
+/* ---------- hint level ---------- */
+let HINT='normal';try{HINT=localStorage.getItem('thsgame.hint')||'normal';}catch(e){}
+function setHint(h){HINT=h;try{localStorage.setItem('thsgame.hint',h);}catch(e){}
+  document.querySelectorAll('#hintSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===h));}
+document.querySelectorAll('#hintSeg button').forEach(b=>b.onclick=()=>{setHint(b.dataset.h);b.blur();});
+setHint(HINT);
+
 /* ---------- state ---------- */
 let G=null;
 function newGame(n){
@@ -550,7 +570,7 @@ function interact(p){
 }
 function orderSlip(p,r,h){
   const names={linen:'乾淨布草',amenity:'備品',dirty:'污布草',card:'登記卡'};
-  toast(`次序錯了！${r.no} 現在要<b>${['先拆床收走污布草','鋪上乾淨床單','補充備品'][r.step]}</b>（你拿着${names[h.kind]}）`,'bad',p.id);
+  toast(HINT==='hard'?`次序錯了！`:`次序錯了！${r.no} 現在要<b>${['先拆床收走污布草','鋪上乾淨床單','補充備品'][r.step]}</b>（你拿着${names[h.kind]}）`,'bad',p.id);
   G.mistakes.push({key:'order',title:'執房次序錯誤',tip:'正確次序：拆床、收走污布草 → 鋪上乾淨床單 → 補充備品。次序錯了要重做，浪費時間。'});sfx.bad();
 }
 function finishCheckin(p,g,card){
@@ -567,7 +587,7 @@ function finishCheckin(p,g,card){
   G.stats.in++;
   if(!errs.length){const bonus=Math.round(50*g.patience/g.maxP);addScore(100+bonus,g.x,g.y-40);g.mood=1;sfx.good();
     burst(g.x,g.y-10,['#ffd75e','#7fe3b0','#fff','#f2994a'],26);toast(`入住完成！${r.no} ${TYPES[r.type].zh} · ${MEALS[g.meal].code}`,'good',p.id);}
-  else{errs.forEach(e=>mistake(e[0],e[1],e[2],g.x,g.y-40,40));g.mood=-1;toast('<b>客人投訴：</b>'+errs.map(e=>e[1]).join('；'),'bad',p.id);}
+  else{errs.forEach(e=>mistake(e[0],e[1],e[2],g.x,g.y-40,40));g.mood=-1;toast(HINT==='hard'?'<b>客人投訴！</b>原因留待覆盤':'<b>客人投訴：</b>'+errs.map(e=>e[1]).join('；'),'bad',p.id);}
   leave(g,true);
 }
 function discard(p,bin){const h=p.hold;
@@ -776,12 +796,24 @@ function drawPlate(r){
   c.fillStyle='rgba(10,16,26,.85)';c.fillRect(p.x,p.y,p.w,p.h);c.fillStyle=col;c.fillRect(p.x+p.w-30,p.y,30,p.h);
   c.font=`700 12px ${FONT}`;c.fillStyle='#fff';c.fillText(r.no,p.x+6,p.y+14.5);
   c.font=`900 11px ${FONT}`;c.fillStyle='#fff';c.textAlign='center';c.fillText(r.state,p.x+p.w-15,p.y+14.5);c.textAlign='left';
-  if(r.state==='VD'){ // step dots
+  if(r.state==='VD'&&HINT!=='hard'){
     const label=['待拆床','待鋪床','待補備品'][r.step];c.font=`700 10px ${FONT}`;
     const tw=c.measureText(label).width+10,ty=r.top?p.y+p.h+2:p.y-16;c.fillStyle='#e5484d';c.fillRect(r.cx-tw/2,ty,tw,14);c.fillStyle='#fff';c.textAlign='center';c.fillText(label,r.cx,ty+10.5);c.textAlign='left';}
   // type label inside room near door
   c.font=`700 11px ${FONT}`;c.fillStyle='rgba(60,45,30,.65)';c.textAlign='center';
   c.fillText(`${TYPES[r.type].zh} ${TYPES[r.type].en}`,r.cx,r.top?CORR_Y0-22:CORR_Y1+30);c.textAlign='left';
+}
+function drawGuide(){
+  if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
+  const box=(x,y,w,h)=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();};
+  G.players.forEach(p=>{if(p.bot||!p.hold)return;const h=p.hold;
+    if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(!g)return;
+      if(!h.room)rooms.forEach((r,i)=>{if(r.type===g.type&&r.state==='VC'&&!r.keyOut)box(KEYRACK.x+6+i*45,KEYRACK.y,40,KEYRACK.h+4);});
+      else if(h.meal!==g.meal)box(MEALRACK.x+6+g.meal*42,MEALRACK.y,38,MEALRACK.h+4);
+      else if(g.spot)box(g.spot.x-42,COUNTER.y-4,84,20);}
+    else if(h.kind==='dirty')box(CHUTE.x,CHUTE.y,CHUTE.w,CHUTE.h);
+    else{const need=h.kind==='linen'?1:2;rooms.forEach(r=>{if(r.state==='VD'&&r.step===need)box(r.bed.x,r.bed.y,r.bed.w,r.bed.h);});}
+  });
 }
 function drawKeyRack(){
   const c=ctx;
@@ -842,7 +874,7 @@ function drawGuest(g){
   if(g.mood!==0&&g.state==='leaving'){c.font=`900 18px ${FONT}`;c.textAlign='center';c.fillStyle=g.mood>0?'#2fbf71':'#e5484d';c.fillText(g.mood>0?'♥':'!!',g.x,g.y-34);c.textAlign='left';}
   // request card below
   if(g.state==='waiting'){
-    const bx=g.x-76,by=g.y+28,w=152,h=g.kind==='in'?60:40;
+    const easy=HINT==='easy';const bx=g.x-80,by=g.y+28,w=160,h=g.kind==='in'?(easy?78:60):40;
     c.fillStyle='rgba(0,0,0,.18)';c.fillRect(bx+3,by+4,w,h);
     c.fillStyle='#fffdf8';c.fillRect(bx,by,w,h);
     c.beginPath();c.moveTo(g.x-7,by);c.lineTo(g.x,by-7);c.lineTo(g.x+7,by);c.fill();
@@ -850,8 +882,11 @@ function drawGuest(g){
     c.font=`900 11px ${FONT}`;c.fillStyle=tab;c.fillText(g.kind==='in'?'入住 CHECK-IN':'退房 CHECK-OUT',bx+12,by+15);
     if(g.kind==='in'){
       c.font=`500 12px ${FONT}`;c.fillStyle='#2a3344';c.fillText(g.desc,bx+12,by+32);
-      c.font=`700 11px ${FONT}`;c.fillStyle='#6b7486';c.fillText('膳食計劃',bx+12,by+51);
-      c.font=`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(MEALS[g.meal].code,bx+66,by+52);
+      let my=by+51;
+      if(easy){c.font=`700 12px ${FONT}`;c.fillStyle='#168a80';c.fillText(`→ ${TYPES[g.type].zh} ${TYPES[g.type].en}`,bx+12,by+50);my=by+70;}
+      c.font=`700 11px ${FONT}`;c.fillStyle='#6b7486';c.fillText('膳食',bx+12,my);
+      c.font=`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(MEALS[g.meal].code,bx+42,my+1);
+      if(easy){const cw=c.measureText(MEALS[g.meal].code).width;c.font=`700 12px ${FONT}`;c.fillStyle='#c46a1a';c.fillText('＝'+MEALS[g.meal].label,bx+46+cw,my);}
       if(g.hasCard){c.fillStyle=PCOL[g.cardBy];c.fillRect(bx+w-46,by+6,40,15);c.fillStyle='#fff';c.font=`700 10px ${FONT}`;c.textAlign='center';c.fillText('處理中',bx+w-26,by+17);c.textAlign='left';}
     }else{c.font=`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(`房間 ${g.room.no}`,bx+12,by+34);}
   }
@@ -859,7 +894,7 @@ function drawGuest(g){
 function drawHighlight(p){
   if(p.bot)return;const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
   c.save();c.strokeStyle=p.col;c.lineWidth=3;c.globalAlpha=.65+Math.sin(t*6)*.25;c.strokeRect(r.x-3,r.y-3,r.w+6,r.h+6);c.restore();
-  const label=hintFor(p,it);if(!label)return;
+  if(HINT==='hard')return;const label=hintFor(p,it);if(!label)return;
   c.font=`700 12px ${FONT}`;const w=c.measureText(label).width+16;
   let lx=clamp(p.x-w/2,4,W-w-4),ly=p.y+22;
   c.fillStyle='rgba(12,20,33,.9)';c.fillRect(lx,ly,w,20);c.fillStyle=p.col;c.fillRect(lx,ly,3,20);
@@ -886,7 +921,7 @@ function render(){
     // y-sorted actors
     const actors=[...G.guests.map(g=>({y:g.y,f:()=>drawGuest(g)})),...G.players.map(p=>({y:p.y,f:()=>drawPlayer(p)}))].sort((a,b)=>a.y-b.y);
     actors.forEach(a=>a.f());
-    G.players.forEach(drawHighlight);
+    drawGuide();G.players.forEach(drawHighlight);
     G.parts.forEach(p=>{c.globalAlpha=clamp(p.life,0,1);c.fillStyle=p.col;
       if(p.star){c.save();c.translate(p.x,p.y);c.rotate(p.life*8);c.fillRect(-p.r,-p.r/3,p.r*2,p.r*.66);c.fillRect(-p.r/3,-p.r,p.r*.66,p.r*2);c.restore();}
       else{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}});c.globalAlpha=1;
@@ -908,7 +943,7 @@ function hud(){
   const s=Math.ceil(G.t);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   $('timebar').style.width=(G.t/ROUND*100)+'%';$('timerBox').classList.toggle('warn',G.t<=20&&G.phase==='play');
   $('sIn').textContent=G.stats.in;$('sClean').textContent=G.stats.clean;$('sBad').textContent=G.stats.bad;
-  const html=rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');
+  const html=rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'&&HINT!=='hard'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');
   if(chipsEl._h!==html){chipsEl.innerHTML=html;chipsEl._h=html;}
 }
 
