@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>真‧旅款王：酒店大混亂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1826; --ink2:#1b2638; --line:#2c3a52; --paper:#f6f1e7;
+  --teal:#21a196; --orange:#f2994a; --red:#e5484d; --gold:#e8b949; --purple:#8b6cf0; --blue:#3b82f6;
+  --font:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:var(--font);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;transform-origin:center center;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#hud{position:absolute;left:0;top:0;width:1280px;height:80px;background:linear-gradient(#131e30,#0e1724);border-bottom:2px solid #2c3a52;display:flex;align-items:center;padding:0 20px;gap:18px}
+#game{position:absolute;left:0;top:80px;width:1280px;height:640px;display:block}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:150px}
+.brand b{font-size:22px;font-weight:900;letter-spacing:1px;color:#fff}
+.brand b span{color:var(--gold)}
+.brand small{font-size:12px;color:#8fa3c0;letter-spacing:3px;margin-top:4px}
+.score{display:flex;flex-direction:column;align-items:flex-start;min-width:120px;padding-left:16px;border-left:1px solid var(--line)}
+.score small{font-size:11px;color:#8fa3c0;letter-spacing:2px}
+.score b{font-size:30px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.05}
+.timer{flex:0 0 190px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.timer b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.timer .bar{width:170px;height:6px;background:#26324a}
+.timer .bar i{display:block;height:100%;width:100%;background:var(--teal);transition:background .3s}
+.timer.warn b{color:var(--red);animation:pulse .6s infinite alternate}
+.timer.warn .bar i{background:var(--red)}
+@keyframes pulse{to{transform:scale(1.08)}}
+.board{flex:1;display:flex;flex-direction:column;gap:5px;padding-left:16px;border-left:1px solid var(--line)}
+.board small{font-size:11px;color:#8fa3c0;letter-spacing:2px}
+.chips{display:flex;gap:5px}
+.chip{flex:1;min-width:0;height:36px;background:#1d2a40;border-top:3px solid #555;display:flex;flex-direction:column;justify-content:center;padding:0 7px;line-height:1.15}
+.chip b{font-size:13px;font-weight:700}
+.chip span{font-size:11px;color:#b9c6da;white-space:nowrap;overflow:hidden}
+.chip.VC{border-color:#2fbf71}.chip.VD{border-color:var(--red)}.chip.OC{border-color:#8796ad}
+.chip.VD b::after{content:" VD";color:#ff8a8d}.chip.VC b::after{content:" VC";color:#6fe3a2}.chip.OC b::after{content:" OC";color:#b4c0d3}
+.stats{display:flex;gap:14px;padding-left:16px;border-left:1px solid var(--line)}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat small{font-size:11px;color:#8fa3c0;letter-spacing:1px}
+.stat b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.stat.bad b{color:#ff8a8d}
+#toasts{position:absolute;right:20px;bottom:20px;width:640px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.toast{background:rgba(12,20,33,.92);border-left:4px solid var(--teal);padding:8px 14px;font-size:15px;font-weight:500;max-width:760px;animation:tin .25s ease-out;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.toast.bad{border-color:var(--red)}.toast.good{border-color:#2fbf71}
+.toast em{font-style:normal;font-weight:900;margin-right:6px}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.overlay{position:absolute;inset:0;background:rgba(7,12,20,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10}
+.overlay.hide{display:none}
+.panel{width:1040px;background:var(--paper);color:#1a2333;display:grid;grid-template-columns:1.05fr 1fr;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.panel .l{padding:44px 44px 40px;background:var(--ink2);color:#fff;position:relative;overflow:hidden}
+.panel .r{padding:38px 40px}
+.kicker{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:700}
+.title{font-size:58px;font-weight:900;line-height:1.05;margin:10px 0 6px}
+.title span{color:var(--gold)}
+.sub{font-size:24px;font-weight:700;color:#cfe0f5;letter-spacing:2px}
+.desc{font-size:15px;line-height:1.75;color:#b9c8dc;margin:22px 0 26px}
+.btns{display:flex;gap:12px}
+button.big{font-family:var(--font);font-size:18px;font-weight:900;padding:14px 24px;border:0;cursor:pointer;background:var(--gold);color:#1a2333;letter-spacing:1px;transition:transform .1s, filter .15s}
+button.big:hover{filter:brightness(1.08);transform:translateY(-2px)}
+button.big.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+button.big small{display:block;font-size:11px;font-weight:500;letter-spacing:0;opacity:.75;margin-top:2px}
+h3{font-size:13px;letter-spacing:3px;color:#7a6a4f;margin-bottom:12px;font-weight:700}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.kcard{border:2px solid #1a2333;padding:12px 14px}
+.kcard b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:8px}
+.kcard b i{width:14px;height:14px;display:inline-block}
+.kcard p{font-size:13px;line-height:1.9;color:#3d4a5f}
+kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;border:1.5px solid #1a2333;border-bottom-width:3px;font-size:12px;font-weight:700;text-align:center;line-height:18px;margin:0 1px;background:#fff}
+.flow{display:flex;flex-direction:column;gap:8px}
+.flow div{display:flex;gap:10px;font-size:14px;line-height:1.55;color:#2c3749}
+.flow div b{flex:0 0 64px;font-size:12px;letter-spacing:1px;padding-top:2px}
+.deco{position:absolute;right:-40px;bottom:-40px;width:260px;height:260px;border:2px solid rgba(232,185,73,.25);transform:rotate(18deg)}
+.deco2{position:absolute;right:30px;bottom:40px;width:120px;height:120px;border:2px solid rgba(33,161,150,.35);transform:rotate(-12deg)}
+/* end screen */
+.stars{display:flex;gap:6px;margin:16px 0 4px}
+.stars svg{width:46px;height:46px}
+.final{font-size:64px;font-weight:900;color:var(--gold);line-height:1}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 26px}
+.tally div{background:rgba(255,255,255,.06);padding:10px 12px}
+.tally small{display:block;font-size:11px;color:#9fb1ca;letter-spacing:1px}
+.tally b{font-size:24px;font-weight:900}
+.review{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:6px}
+.rv{border-left:4px solid var(--red);background:#fff;padding:10px 12px}
+.rv b{font-size:14px;display:block;margin-bottom:3px}
+.rv b span{color:var(--red);margin-left:6px}
+.rv p{font-size:13px;line-height:1.65;color:#3d4a5f}
+.rv.ok{border-color:#2fbf71}
+.cheat{margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cheat div{background:#1a2333;color:#fff;padding:8px 9px;font-size:12px;line-height:1.45}
+.cheat div b{display:block;font-size:15px;color:var(--gold)}
+#count{position:absolute;inset:80px 0 0 0;display:flex;align-items:center;justify-content:center;font-size:160px;font-weight:900;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6);pointer-events:none;z-index:5}
+/* touch */
+#touch{position:absolute;inset:80px 0 0 0;pointer-events:none;display:none;z-index:4}
+#touch.on{display:block}
+#stick{position:absolute;left:40px;bottom:40px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:auto}
+#knob{position:absolute;left:55px;top:55px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.5)}
+.tbtn{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#1a2333;font-family:var(--font)}
+#tAct{right:50px;bottom:60px;width:120px;height:120px;background:var(--gold);font-size:24px}
+#tDrop{right:190px;bottom:40px;width:76px;height:76px;background:rgba(255,255,255,.75);font-size:15px}
+#mute{position:absolute;left:22px;bottom:22px;z-index:6;background:rgba(15,24,38,.7);border:1px solid #2c3a52;color:#cfe0f5;font-family:var(--font);font-size:12px;padding:4px 8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hud">
+    <div class="brand"><b>真‧旅款<span>王</span></b><small>酒店大混亂</small></div>
+    <div class="score"><small>分數</small><b id="score">0</b></div>
+    <div class="timer" id="timerBox"><b id="timer">3:00</b><div class="bar"><i id="timebar"></i></div></div>
+    <div class="board"><small>房態表 ROOM STATUS</small><div class="chips" id="chips"></div></div>
+    <div class="stats">
+      <div class="stat"><small>入住</small><b id="sIn">0</b></div>
+      <div class="stat"><small>執房</small><b id="sClean">0</b></div>
+      <div class="stat bad"><small>投訴</small><b id="sBad">0</b></div>
+    </div>
+  </div>
+  <canvas id="game" width="1280" height="640"></canvas>
+  <div id="toasts"></div>
+  <div id="count"></div>
+  <button id="mute">音效：開</button>
+  <div id="touch"><div id="stick"><div id="knob"></div></div><div class="tbtn" id="tDrop">放下</div><div class="tbtn" id="tAct">動作</div></div>
+
+  <div class="overlay" id="startScreen">
+    <div class="panel">
+      <div class="l">
+        <div class="kicker">HKDSE 旅遊與款待 · 合作遊戲</div>
+        <div class="title">真‧旅款<span>王</span></div>
+        <div class="sub">酒店大混亂 · 前堂＋房務</div>
+        <p class="desc">客人一個接一個到達，有人要入住，有人要退房，退房後的房間又要盡快執好。<br>你們要按客人的需要配對房型、給對膳食券，還要按正確次序執房。<br>分工合作，3 分鐘內爭取最高分！</p>
+        <div class="btns">
+          <button class="big" id="b1">1 人玩<small>WASD／方向鍵</small></button>
+          <button class="big alt" id="b2">2 人同機<small>同一部電腦合作</small></button>
+        </div>
+        <div class="deco"></div><div class="deco2"></div>
+      </div>
+      <div class="r">
+        <h3>操作</h3>
+        <div class="keys">
+          <div class="kcard"><b><i style="background:#f2994a"></i>玩家 1</b><p>移動 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>動作 <kbd>空白鍵</kbd> 或 <kbd>E</kbd><br>放下物品 <kbd>Q</kbd></p></div>
+          <div class="kcard"><b><i style="background:#3b82f6"></i>玩家 2</b><p>移動 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><br>動作 <kbd>Enter</kbd><br>放下物品 <kbd>/</kbd></p></div>
+        </div>
+        <h3>工作流程</h3>
+        <div class="flow">
+          <div><b>① 接待</b>在櫃枱接待客人，取得登記卡，看清楚客人需要甚麼房型和膳食。</div>
+          <div><b>② 配房</b><span>到房卡架取房卡。只可以分配 <strong>VC（空房已清潔）</strong> 的房間。</span></div>
+          <div><b>③ 膳食</b>到膳食券架選對膳食計劃：EP／CP／MAP／AP 各包甚麼？</div>
+          <div><b>④ 交還</b>把登記卡交還客人，完成入住。</div>
+          <div><b>⑤ 執房</b>退房後房間變成 VD：拆床收污布草 → 鋪乾淨床單 → 補充備品。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hide" id="endScreen">
+    <div class="panel">
+      <div class="l">
+        <div class="kicker">本局完結 · 營業報告</div>
+        <div class="stars" id="stars"></div>
+        <div class="final" id="finalScore">0</div>
+        <div class="sub" id="rank" style="margin-top:8px">見習生</div>
+        <div class="tally">
+          <div><small>成功入住</small><b id="tIn">0</b></div>
+          <div><small>完成執房</small><b id="tClean">0</b></div>
+          <div><small>客人投訴</small><b id="tBad">0</b></div>
+        </div>
+        <div class="btns">
+          <button class="big" id="again">再玩一次</button>
+          <button class="big alt" id="menu">回主畫面</button>
+        </div>
+        <div class="deco"></div>
+      </div>
+      <div class="r">
+        <h3>覆盤：做錯了甚麼？</h3>
+        <div class="review" id="review"></div>
+        <div class="cheat">
+          <div><b>EP</b>只包住宿</div>
+          <div><b>CP</b>住宿＋早餐</div>
+          <div><b>MAP</b>住宿＋早餐＋晚餐</div>
+          <div><b>AP</b>住宿＋三餐</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+(()=>{
+'use strict';
+const W=1280,H=640,ROUND=180;
+const FONT="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let DPR=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*DPR;cv.height=H*DPR;
+
+/* ---------- scaling ---------- */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- utils ---------- */
+const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>clamp(Math.round(amt<0?v*(1+amt):v+(255-v)*amt),0,255);return'#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1);}
+function blob(c,x,y,rx,ry,a){c.save();c.fillStyle=`rgba(0,0,0,${a})`;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();c.restore();}
+function rectDist(px,py,r){const dx=Math.max(r.x-px,0,px-(r.x+r.w)),dy=Math.max(r.y-py,0,py-(r.y+r.h));return Math.hypot(dx,dy);}
+
+/* ---------- audio ---------- */
+let AC=null,muted=false;
+function tone(f,d,type='sine',v=.12,slide=0,delay=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+const sfx={
+  pick:()=>tone(660,.08,'triangle',.1,1.4),
+  drop:()=>tone(300,.1,'triangle',.1,.7),
+  good:()=>{tone(523,.12,'triangle',.12);tone(659,.12,'triangle',.12,0,.09);tone(784,.22,'triangle',.12,0,.18);},
+  bad:()=>{tone(220,.25,'sawtooth',.08,.6);},
+  tick:()=>tone(880,.05,'square',.05),
+  work:()=>tone(440+Math.random()*120,.05,'triangle',.04),
+  bell:()=>{tone(1320,.5,'sine',.09);tone(1980,.4,'sine',.04);},
+  end:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));}
+};
+document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent='音效：'+(muted?'關':'開');e.target.blur();};
+
+/* ---------- data ---------- */
+const TYPES={
+  single:{zh:'單人房',en:'Single',tip:'Single（單人房）：一張單人床，供一位客人入住。',desc:['一位商務旅客','獨自旅行的背包客','一位來港開會的教授']},
+  twin:{zh:'雙床房',en:'Twin',tip:'Twin（雙床房）：兩張單人床，適合兩位要分床睡的客人。',desc:['兩位同事出差 · 要分床','兩位朋友 · 要兩張床','母子二人 · 各睡一床']},
+  double:{zh:'雙人房',en:'Double',tip:'Double（雙人房）：一張雙人大床，適合夫婦或情侶。',desc:['一對夫婦 · 一張大床','新婚夫婦度蜜月','情侶週末度假 · 大床']},
+  suite:{zh:'套房',en:'Suite',tip:'Suite（套房）：睡房以外另有獨立客廳，多數給 VIP 或長住客。',desc:['VIP 客人 · 要獨立客廳','明星入住 · 要最高級房間','公司總裁 · 要可以見客']}
+};
+const MEALS=[
+  {code:'EP',label:'只住宿',color:'#9aa6b8',tip:'EP（European Plan）：只包住宿，不包任何膳食。'},
+  {code:'CP',label:'早餐',color:'#f5c542',tip:'CP（Continental Plan）：住宿＋歐陸式早餐。'},
+  {code:'MAP',label:'早餐＋晚餐',color:'#f2994a',tip:'MAP（Modified American Plan，半膳）：住宿＋早餐＋一頓正餐（通常是晚餐）。'},
+  {code:'AP',label:'三餐',color:'#e5484d',tip:'AP（American Plan，全膳）：住宿＋早、午、晚三餐。'}
+];
+const PCOL=['#f2994a','#3b82f6','#21a196','#c55fd8'];
+
+/* ---------- world geometry ---------- */
+const WALL=16, PART_X=560, DOOR_Y0=270, DOOR_Y1=372, COUNTER={x:WALL,y:384,w:PART_X-WALL,h:44};
+const HX0=576,HX1=W-WALL,RW=(HX1-HX0)/3,CORR_Y0=262,CORR_Y1=378;
+const SPOTS=[{x:112},{x:288},{x:462}];SPOTS.forEach(s=>{s.y=478;s.g=null;});
+const ENTRANCE={x:288,y:690},ELEVATOR={x:40,y:540};
+const solids=[];
+function S(x,y,w,h){solids.push({x,y,w,h});}
+// outer
+S(0,0,W,WALL);S(0,H-WALL,W,WALL);S(0,0,WALL,H);S(W-WALL,0,WALL,H);
+// partition with staff door
+S(PART_X,0,16,DOOR_Y0);S(PART_X,DOOR_Y1,16,H-DOOR_Y1);
+// counter
+S(COUNTER.x,COUNTER.y,COUNTER.w,COUNTER.h);
+// racks on top wall
+const KEYRACK={x:64,y:WALL,w:276,h:40}, MEALRACK={x:368,y:WALL,w:176,h:40};
+S(KEYRACK.x,KEYRACK.y,KEYRACK.w,KEYRACK.h);S(MEALRACK.x,MEALRACK.y,MEALRACK.w,MEALRACK.h);
+// plant + cabinet in staff area
+S(WALL,320,40,52);
+// housekeeping walls
+for(let c=0;c<3;c++){
+  const cx=HX0+RW*c+RW/2;
+  S(HX0+RW*c,CORR_Y0-12,RW/2-38,12);S(cx+38,CORR_Y0-12,RW/2-38,12);
+  S(HX0+RW*c,CORR_Y1,RW/2-38,12);S(cx+38,CORR_Y1,RW/2-38,12);
+}
+for(let c=1;c<3;c++){const x=HX0+RW*c-5;S(x,0,10,CORR_Y0);S(x,CORR_Y1,10,H-CORR_Y1);}
+// corridor stations
+const CHUTE={x:HX0+RW-22,y:CORR_Y0,w:44,h:30,name:'污衣槽'};
+const SHELF={x:HX0+RW*2-24,y:CORR_Y1-32,w:48,h:32,name:'備品架'};
+const CART={x:HX1-62,y:290,w:56,h:60,name:'布草車'};
+[CHUTE,SHELF,CART].forEach(o=>S(o.x,o.y,o.w,o.h));
+
+const ROOMDEF=[['1201','single',0,true],['1202','twin',1,true],['1203','double',2,true],['1204','double',0,false],['1205','twin',1,false],['1206','suite',2,false]];
+const ACCENTS=['#21a196','#8b6cf0','#e5484d','#f2994a','#3b82f6','#e8b949'];
+let rooms=[];
+function bedRect(type,cx,top){
+  const sz={single:[64,112],twin:[132,108],double:[104,118],suite:[124,124]}[type];
+  const w=sz[0],h=sz[1];
+  return top?{x:cx-w/2,y:WALL+14,w,h}:{x:cx-w/2,y:H-WALL-14-h,w,h};
+}
+function makeRooms(){
+  rooms=ROOMDEF.map(([no,type,c,top],i)=>{
+    const x0=HX0+RW*c,cx=x0+RW/2;
+    const bed=bedRect(type,cx,top);
+    return{no,type,c,top,x0,cx,bed,accent:ACCENTS[i],state:'VC',step:0,occ:0,pendingOut:false,keyOut:false,
+      plate:{x:cx-40,y:top?CORR_Y0+4:CORR_Y1-24,w:80,h:20}};
+  });
+}
+
+/* ---------- static background (pre-rendered) ---------- */
+let bg=null;
+function buildBG(){
+  bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;
+  const c=bg.getContext('2d');c.scale(DPR,DPR);const R=mulberry(7);
+  // ---- staff area: wood floor
+  c.fillStyle='#b98c5f';c.fillRect(0,0,PART_X,COUNTER.y);
+  for(let y=WALL;y<COUNTER.y;y+=22){
+    let x=WALL-R()*80;
+    while(x<PART_X){const len=90+R()*110;const t=R();
+      c.fillStyle=`hsl(${28+t*6},${42+t*8}%,${50+t*9}%)`;c.fillRect(x,y,len,22);
+      c.fillStyle='rgba(60,30,10,.18)';c.fillRect(x,y,1.5,22);
+      c.fillStyle='rgba(255,255,255,.07)';c.fillRect(x,y,len,2);
+      for(let k=0;k<3;k++){c.fillStyle='rgba(80,40,10,.07)';c.fillRect(x+R()*len,y+4+R()*14,20+R()*40,1);}
+      x+=len;}
+    c.fillStyle='rgba(50,25,8,.25)';c.fillRect(WALL,y+21,PART_X,1);
+  }
+  // staff mat near counter
+  c.fillStyle='#2c4a52';c.fillRect(40,346,500,30);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;
+  for(let x=44;x<540;x+=8){c.beginPath();c.moveTo(x,348);c.lineTo(x,374);c.stroke();}
+  // ---- lobby: marble checker
+  const LY=COUNTER.y+COUNTER.h;
+  for(let y=LY;y<H;y+=42)for(let x=0;x<PART_X;x+=42){
+    c.fillStyle=((x/42+(y-LY)/42)|0)%2?'#ece3d3':'#ddd1bc';c.fillRect(x,y,42,42);}
+  c.strokeStyle='rgba(120,100,70,.12)';c.lineWidth=1;
+  for(let i=0;i<14;i++){c.beginPath();let x=R()*PART_X,y=LY+R()*(H-LY);c.moveTo(x,y);
+    for(let k=0;k<4;k++){x+=rand(-40,60);y+=rand(-20,30);c.quadraticCurveTo(x+R()*30,y-R()*20,x,y);}c.stroke();}
+  // runner carpet
+  c.fillStyle='#7a1f2b';c.fillRect(250,LY,76,H-LY);c.fillStyle='#c9a24a';c.fillRect(254,LY,3,H-LY);c.fillRect(319,LY,3,H-LY);
+  c.fillStyle='rgba(255,255,255,.05)';for(let y=LY;y<H;y+=18)c.fillRect(258,y,61,8);
+  // guest queue floor lines
+  SPOTS.forEach(s=>{c.strokeStyle='rgba(122,31,43,.35)';c.setLineDash([6,5]);c.lineWidth=2;c.strokeRect(s.x-34,s.y-26,68,52);c.setLineDash([]);});
+  // sofa corner
+  const sofa=(x,y,w,h,col)=>{blob(c,x+w/2,y+h/2+6,w/2+6,h/2+4,.15);c.fillStyle=shade(col,-.25);rr(c,x,y,w,h,6);c.fill();c.fillStyle=col;rr(c,x+6,y+6,w-12,h-12,5);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+8,y+8,w-16,3);};
+  sofa(470,520,70,36,'#2c6e6a');sofa(470,580,70,30,'#2c6e6a');
+  blob(c,425,568,24,16,.15);c.fillStyle='#5b3a24';c.beginPath();c.ellipse(425,565,22,16,0,0,7);c.fill();c.fillStyle='#d9c7a3';c.beginPath();c.ellipse(425,563,8,5,0,0,7);c.fill();
+  // elevator on left wall
+  c.fillStyle='#8b93a3';c.fillRect(WALL,500,12,80);c.fillStyle='#c8ced8';c.fillRect(WALL+2,504,8,34);c.fillRect(WALL+2,542,8,34);
+  c.fillStyle='#e8b949';c.beginPath();c.moveTo(WALL+20,490);c.lineTo(WALL+26,482);c.lineTo(WALL+32,490);c.fill();
+  c.fillStyle='#5d4a33';c.font=`700 11px ${FONT}`;c.fillText('電梯',WALL+16,600);
+  // ---- housekeeping corridor carpet
+  c.fillStyle='#1f4f55';c.fillRect(HX0,CORR_Y0,HX1-HX0,CORR_Y1-CORR_Y0);
+  c.strokeStyle='rgba(255,255,255,.06)';c.lineWidth=1;
+  for(let x=HX0-120;x<HX1;x+=28){c.beginPath();c.moveTo(x,CORR_Y0);c.lineTo(x+(CORR_Y1-CORR_Y0),CORR_Y1);c.stroke();c.beginPath();c.moveTo(x+(CORR_Y1-CORR_Y0),CORR_Y0);c.lineTo(x,CORR_Y1);c.stroke();}
+  c.fillStyle='#c9a24a';c.fillRect(HX0,CORR_Y0+10,HX1-HX0,2);c.fillRect(HX0,CORR_Y1-12,HX1-HX0,2);
+  // door threshold from staff area
+  c.fillStyle='#1f4f55';c.fillRect(PART_X,DOOR_Y0,16,DOOR_Y1-DOOR_Y0);
+  // ---- rooms floors
+  for(let i=0;i<6;i++){const [no,type,col,top]=ROOMDEF[i];const x0=HX0+RW*col,y0=top?0:CORR_Y1,y1=top?CORR_Y0:H;
+    c.fillStyle='#e7dccb';c.fillRect(x0,y0,RW,y1-y0);
+    for(let k=0;k<160;k++){c.fillStyle=`rgba(120,95,60,${R()*.05})`;c.fillRect(x0+R()*RW,y0+R()*(y1-y0),2,2);}
+    // rug
+    const rx=x0+28,ry=top?y0+WALL+150:y0+20,rh=60;
+    c.fillStyle=shade(ACCENTS[i],.55);c.fillRect(rx,ry,RW-56,rh);c.strokeStyle=shade(ACCENTS[i],.2);c.lineWidth=2;c.strokeRect(rx+5,ry+5,RW-66,rh-10);
+    // door mat & threshold
+    const dx=x0+RW/2-38;c.fillStyle='#d4c6af';c.fillRect(dx,top?CORR_Y0-12:CORR_Y1,76,12);
+    if(type==='suite'){ // lounge
+      const sx=x0+14,sy=y0+70;blob(c,sx+20,sy+46,22,40,.12);c.fillStyle='#3b4a6b';rr(c,sx,sy,36,84,5);c.fill();c.fillStyle='#51648d';rr(c,sx+8,sy+6,24,72,4);c.fill();
+      c.fillStyle='#6d4c33';c.beginPath();c.ellipse(sx+62,sy+42,14,20,0,0,7);c.fill();
+      c.fillStyle='#5d4a33';c.font=`700 10px ${FONT}`;c.fillText('客廳',sx+2,sy+100);
+    }
+    // nightstand
+    const b=bedRect(type,x0+RW/2,top);const ny=top?b.y+4:b.y+b.h-30;
+    [b.x-30,b.x+b.w+6].forEach(nx=>{c.fillStyle='#6d4c33';c.fillRect(nx,ny,24,26);c.fillStyle='#8a6446';c.fillRect(nx+2,ny+2,20,8);
+      c.fillStyle='rgba(255,230,160,.9)';c.beginPath();c.arc(nx+12,ny+15,5,0,7);c.fill();});
+  }
+  // ---- walls
+  const wall=(x,y,w,h)=>{c.fillStyle='#262c3a';c.fillRect(x,y,w,h);c.fillStyle='#3a4256';c.fillRect(x,y,w,Math.min(3,h));};
+  solids.slice(0,4).forEach(r=>wall(r.x,r.y,r.w,r.h));
+  wall(PART_X,0,16,DOOR_Y0);wall(PART_X,DOOR_Y1,16,H-DOOR_Y1);
+  for(let c2=0;c2<3;c2++){const cx=HX0+RW*c2+RW/2;
+    wall(HX0+RW*c2,CORR_Y0-12,RW/2-38,12);wall(cx+38,CORR_Y0-12,RW/2-38,12);
+    wall(HX0+RW*c2,CORR_Y1,RW/2-38,12);wall(cx+38,CORR_Y1,RW/2-38,12);}
+  for(let c2=1;c2<3;c2++){const x=HX0+RW*c2-5;wall(x,0,10,CORR_Y0-12);wall(x,CORR_Y1+12,10,H-CORR_Y1-12);}
+  // wall shadows
+  const shadowBelow=(x,y,w)=>{const g=c.createLinearGradient(0,y,0,y+16);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x,y,w,16);};
+  shadowBelow(WALL,WALL,PART_X-WALL);shadowBelow(HX0,WALL,HX1-HX0);shadowBelow(HX0,CORR_Y1+12,HX1-HX0);shadowBelow(HX0,CORR_Y0,HX1-HX0);
+  // entrance gap at bottom
+  c.fillStyle='#9fc6d6';c.fillRect(252,H-WALL,72,WALL);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(287,H-WALL,2,WALL);
+  c.fillStyle='#5d4a33';c.font=`700 11px ${FONT}`;c.textAlign='center';c.fillText('正門',288,H-WALL-6);c.textAlign='left';
+  // staff door frame
+  c.fillStyle='#c9a24a';c.fillRect(PART_X,DOOR_Y0-4,16,4);c.fillRect(PART_X,DOOR_Y1,16,4);
+  // ---- counter
+  blob(c,COUNTER.x+COUNTER.w/2,COUNTER.y+COUNTER.h+4,COUNTER.w/2,10,.18);
+  c.fillStyle='#4a2f1c';c.fillRect(COUNTER.x,COUNTER.y,COUNTER.w,COUNTER.h);
+  c.fillStyle='#efe8dc';c.fillRect(COUNTER.x,COUNTER.y,COUNTER.w,22);
+  c.fillStyle='rgba(150,130,100,.25)';for(let i=0;i<8;i++){c.fillRect(COUNTER.x+R()*COUNTER.w,COUNTER.y+3+R()*16,30+R()*50,1);}
+  c.fillStyle='#c9a24a';c.fillRect(COUNTER.x,COUNTER.y+22,COUNTER.w,3);
+  c.fillStyle='#5e3c24';for(let x=COUNTER.x+10;x+40<=COUNTER.x+COUNTER.w;x+=48)c.fillRect(x,COUNTER.y+29,40,12);
+  // monitors + bell on counter
+  SPOTS.forEach(s=>{c.fillStyle='#1b2232';c.fillRect(s.x+34,COUNTER.y+3,26,15);c.fillStyle='#4fd1c5';c.fillRect(s.x+36,COUNTER.y+5,22,10);});
+  c.fillStyle='#e8b949';c.beginPath();c.arc(200,COUNTER.y+12,7,Math.PI,0);c.fill();c.fillRect(192,COUNTER.y+12,16,2);
+  // ---- racks
+  c.fillStyle='#3b2817';c.fillRect(KEYRACK.x,KEYRACK.y,KEYRACK.w,KEYRACK.h+6);c.fillStyle='#5a3d24';c.fillRect(KEYRACK.x+3,KEYRACK.y+3,KEYRACK.w-6,KEYRACK.h);
+  c.fillStyle='#3b2817';c.fillRect(MEALRACK.x,MEALRACK.y,MEALRACK.w,MEALRACK.h+6);c.fillStyle='#5a3d24';c.fillRect(MEALRACK.x+3,MEALRACK.y+3,MEALRACK.w-6,MEALRACK.h);
+  shadowBelow(KEYRACK.x,KEYRACK.y+KEYRACK.h+6,KEYRACK.w);shadowBelow(MEALRACK.x,MEALRACK.y+MEALRACK.h+6,MEALRACK.w);
+  MEALS.forEach((m,i)=>{const x=MEALRACK.x+6+i*42;
+    for(let k=0;k<4;k++){c.fillStyle=k%2?shade(m.color,-.1):m.color;c.fillRect(x+4,KEYRACK.y+6+k*3,30,14);}
+    c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+4,KEYRACK.y+20,30,2);
+  });
+  // labels under racks (floor plaques)
+  const plaque=(x,y,t)=>{c.font=`700 11px ${FONT}`;const w=c.measureText(t).width+12;c.fillStyle='rgba(30,22,14,.75)';c.fillRect(x-w/2,y,w,17);c.fillStyle='#f3dfb0';c.textAlign='center';c.fillText(t,x,y+12.5);c.textAlign='left';};
+  plaque(KEYRACK.x+KEYRACK.w/2,KEYRACK.y+KEYRACK.h+30,'房卡架');plaque(MEALRACK.x+MEALRACK.w/2,MEALRACK.y+MEALRACK.h+30,'膳食券架');
+  // plant
+  const plant=(x,y,r)=>{blob(c,x,y+r*.7,r,r*.5,.18);c.fillStyle='#6d4c33';c.beginPath();c.arc(x,y+4,r*.55,0,7);c.fill();
+    for(let k=0;k<9;k++){const a=k/9*Math.PI*2;c.fillStyle=k%2?'#2f7d4f':'#3f9a62';c.beginPath();c.ellipse(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*.42,r*.26,a,0,7);c.fill();}
+    c.fillStyle='#57b878';c.beginPath();c.arc(x,y,r*.3,0,7);c.fill();};
+  plant(36,346,22);plant(40,450,20);plant(520,460,18);plant(HX1-24,CORR_Y0+24,0.001);
+  // ---- corridor stations
+  // chute
+  blob(c,CHUTE.x+22,CHUTE.y+32,24,6,.18);c.fillStyle='#596273';c.fillRect(CHUTE.x,CHUTE.y,CHUTE.w,CHUTE.h);c.fillStyle='#1b2030';c.fillRect(CHUTE.x+6,CHUTE.y+6,CHUTE.w-12,CHUTE.h-12);
+  c.fillStyle='#e5484d';c.fillRect(CHUTE.x,CHUTE.y+CHUTE.h-4,CHUTE.w,4);
+  // shelf
+  blob(c,SHELF.x+24,SHELF.y+30,26,6,.18);c.fillStyle='#7a5a3c';c.fillRect(SHELF.x,SHELF.y,SHELF.w,SHELF.h);
+  ['#7fd1c7','#f3c9d9','#fff3b0','#b9d7ff','#7fd1c7','#f3c9d9'].forEach((col,k)=>{c.fillStyle=col;c.fillRect(SHELF.x+5+(k%3)*14,SHELF.y+4+Math.floor(k/3)*14,10,10);});
+  // cart
+  blob(c,CART.x+28,CART.y+62,30,7,.2);c.fillStyle='#8c95a6';c.fillRect(CART.x,CART.y,CART.w,CART.h);c.fillStyle='#c8ced8';c.fillRect(CART.x+4,CART.y+4,CART.w-8,CART.h-8);
+  for(let k=0;k<4;k++){c.fillStyle='#ffffff';c.fillRect(CART.x+8,CART.y+8+k*12,CART.w-16,9);c.fillStyle='#dfe6f0';c.fillRect(CART.x+8,CART.y+15+k*12,CART.w-16,2);}
+  [[CART.x+4,CART.y+CART.h],[CART.x+CART.w-8,CART.y+CART.h]].forEach(([x,y])=>{c.fillStyle='#262c3a';c.beginPath();c.arc(x+2,y,3,0,7);c.fill();});
+  [[CHUTE,CHUTE.x+22,CHUTE.y+CHUTE.h+16],[SHELF,SHELF.x+24,SHELF.y-12],[CART,CART.x+28,CART.y-12]].forEach(([o,x,y])=>plaque(x,y-6,o.name));
+  // floor zone titles
+  c.save();c.globalAlpha=.13;c.fillStyle='#2a1a0d';c.font=`900 40px ${FONT}`;c.fillText('前堂',150,265);c.font=`700 16px ${FONT}`;c.fillText('FRONT OFFICE',254,264);c.restore();
+  c.save();c.globalAlpha=.16;c.fillStyle='#fff';c.font=`900 30px ${FONT}`;c.fillText('房務',HX0+300,CORR_Y0+70);c.font=`700 13px ${FONT}`;c.fillText('HOUSEKEEPING',HX0+366,CORR_Y0+69);c.restore();
+}
+
+/* ---------- state ---------- */
+let G=null;
+function newGame(n){
+  makeRooms();
+  const init={'1201':'VC','1202':'VC','1203':'VD','1204':'OC','1205':'VC','1206':'VD'};
+  rooms.forEach(r=>{r.state=init[r.no];if(r.state==='OC')r.occ=rand(14,20);});
+  SPOTS.forEach(s=>s.g=null);
+  G={t:ROUND,score:0,players:[],guests:[],parts:[],floats:[],mistakes:[],stats:{in:0,clean:0,bad:0},
+     spawnIn:4,phase:'count',count:3.2,shake:0,ended:false,gid:0,n};
+  for(let i=0;i<n;i++)G.players.push({id:i,x:200+i*170,y:250,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,hintCD:0});
+}
+
+/* ---------- guests ---------- */
+const SKIN=['#f4c8a0','#e8b48a','#c98e62','#8d5a3b','#f7d6b8'];
+const CLOTH=['#5b6ee1','#e06c75','#3aa675','#d19a66','#9b6bd6','#e8c547','#4aa3c7','#c9566f'];
+const HAIR=['#2a1c14','#4a3020','#111','#b5853f','#6b2f1a','#d9d4cc'];
+function freeSpot(){const f=SPOTS.filter(s=>!s.g);return f.length?pick(f):null;}
+function mkGuest(kind,spot,extra){
+  const g={id:++G.gid,kind,spot,state:'walking',skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR),walk:0,patience:kind==='in'?62:48,maxP:kind==='in'?62:48,
+    x:kind==='in'?ENTRANCE.x:ELEVATOR.x,y:kind==='in'?ENTRANCE.y:ELEVATOR.y,path:[],bob:Math.random()*6,mood:0,...extra};
+  if(kind==='in')g.path=[{x:ENTRANCE.x,y:600},{x:spot.x,y:560},{x:spot.x,y:spot.y}];
+  else g.path=[{x:90,y:540},{x:spot.x,y:spot.y}];
+  spot.g=g;G.guests.push(g);sfx.bell();return g;
+}
+function spawnCheckin(){
+  const spot=freeSpot();if(!spot)return false;
+  const tkeys=['single','twin','twin','double','double','suite'];const type=pick(tkeys);
+  const meal=Math.floor(Math.random()*4);
+  mkGuest('in',spot,{type,desc:pick(TYPES[type].desc),meal,hasCard:false,cardBy:null});return true;
+}
+function spawnCheckout(room){const spot=freeSpot();if(!spot)return false;room.pendingOut=true;mkGuest('out',spot,{room});return true;}
+function leave(g,toElevator){
+  if(g.spot){g.spot.g=null;g.spot=null;}
+  g.state='leaving';
+  g.path=toElevator?[{x:g.x,y:540},{x:ELEVATOR.x,y:540},{x:-10,y:540}]:[{x:g.x,y:560},{x:ENTRANCE.x,y:600},{x:ENTRANCE.x,y:700}];
+}
+
+/* ---------- feedback ---------- */
+const toastBox=document.getElementById('toasts');
+function toast(msg,kind='',who=null){
+  while(toastBox.children.length>=3)toastBox.firstChild.remove();
+  const d=document.createElement('div');d.className='toast '+kind;
+  d.innerHTML=(who!=null?`<em style="color:${PCOL[who]}">P${who+1}</em>`:'')+msg;
+  toastBox.appendChild(d);setTimeout(()=>d.remove(),2800);
+}
+function floatText(x,y,t,col){G.floats.push({x,y:Math.max(30,y),t,col,life:1.2});}
+function burst(x,y,cols,n=18){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(80,240);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:rand(.6,1),col:pick(cols),r:rand(2,4.5),star:Math.random()<.4});}}
+function puff(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;G.parts.push({x,y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-30,life:.6,col:'rgba(90,90,100,.6)',r:rand(5,9),smoke:true});}}
+function addScore(v,x,y){G.score=Math.max(0,G.score+v);floatText(x,y,(v>0?'+':'')+v,v>0?'#ffd75e':'#ff6b6f');}
+function mistake(key,title,tip,x,y,pen){
+  G.mistakes.push({key,title,tip});G.stats.bad++;if(pen)addScore(-pen,x,y);
+  G.shake=.25;sfx.bad();puff(x,y);
+}
+
+/* ---------- interactables ---------- */
+function interactables(){
+  const list=[];
+  rooms.forEach((r,i)=>{list.push({kind:'key',room:r,rect:{x:KEYRACK.x+6+i*45,y:KEYRACK.y,w:40,h:KEYRACK.h+4}});});
+  MEALS.forEach((m,i)=>list.push({kind:'meal',meal:i,rect:{x:MEALRACK.x+6+i*42,y:MEALRACK.y,w:38,h:MEALRACK.h+4}}));
+  SPOTS.forEach(s=>{if(s.g&&s.g.state!=='walking'&&s.g.state!=='leaving')list.push({kind:'guest',g:s.g,rect:{x:s.x-42,y:COUNTER.y-4,w:84,h:20}});});
+  rooms.forEach(r=>list.push({kind:'bed',room:r,rect:r.bed}));
+  list.push({kind:'chute',rect:CHUTE},{kind:'shelf',rect:SHELF},{kind:'cart',rect:CART});
+  return list;
+}
+function hintFor(p,it){
+  const h=p.hold;
+  switch(it.kind){
+    case'key':{const r=it.room;return h&&h.kind==='card'?`取 ${r.no} 房卡（${TYPES[r.type].zh}）`:`${r.no} ${TYPES[r.type].zh}`;}
+    case'meal':return h&&h.kind==='card'?`選「${MEALS[it.meal].label}」膳食券`:`膳食券：${MEALS[it.meal].label}`;
+    case'guest':{const g=it.g;if(g.kind==='out')return h?'先放下手上物品':'辦理退房';
+      if(h&&h.kind==='card'&&h.gid===g.id)return'交還登記卡，完成入住';if(h)return'手上已有物品';return g.hasCard?'登記卡在隊友手上':'接待客人';}
+    case'bed':{const r=it.room;if(r.state==='OC')return`${r.no} 有客人入住`;if(r.state==='VC')return`${r.no} 已清潔`;
+      return['拆床，收走污布草','鋪上乾淨床單','補充備品'][r.step];}
+    case'chute':return h&&h.kind==='dirty'?'放入污布草':'污衣槽';
+    case'shelf':return h?'備品架':'取備品';
+    case'cart':return h?'布草車':'取乾淨布草';
+  }
+  return'';
+}
+function startAct(p,dur,label,done){p.act={t:0,dur,label,done};}
+
+function interact(p){
+  if(G.phase!=='play'||p.act)return;
+  const it=p.target;if(!it){if(p.hold)toast('附近沒有可以互動的東西','',p.id);return;}
+  const h=p.hold;
+  switch(it.kind){
+    case'guest':{const g=it.g;
+      if(g.kind==='out'){if(h){toast('先放下手上的物品（Q／/）','',p.id);return;}
+        startAct(p,0.9,'結帳',()=>{if(!g.spot)return;const r=g.room;r.state='VD';r.step=0;r.pendingOut=false;r.keyOut=false;
+          addScore(40,g.x,g.y-40);G.stats.out=(G.stats.out||0)+1;g.mood=1;leave(g,false);sfx.good();burst(g.x,g.y-20,['#ffd75e','#fff']);
+          toast(`${r.no} 已退房，房態變成 <b>VD</b>，要盡快執房`,'good',p.id);});return;}
+      if(h&&h.kind==='card'&&h.gid===g.id){finishCheckin(p,g,h);return;}
+      if(h){toast('手上已有物品',' ',p.id);return;}
+      if(g.hasCard){toast('這位客人的登記卡在隊友手上','',p.id);return;}
+      p.hold={kind:'card',gid:g.id,room:null,meal:null,type:g.type,mealReq:g.meal};g.hasCard=true;g.cardBy=p.id;sfx.pick();
+      toast(`客人要：<b>${g.desc}</b>，膳食 <b>${MEALS[g.meal].code}</b>`,'',p.id);return;}
+    case'key':{const r=it.room;
+      if(!h||h.kind!=='card'){toast('先到櫃枱接待客人，取得登記卡','',p.id);return;}
+      if(r.keyOut&&h.room!==r){toast(`${r.no} 的房卡已經被取走了`,'',p.id);return;}
+      if(h.room)h.room.keyOut=false;
+      h.room=r;r.keyOut=true;sfx.pick();floatText(p.x,p.y-50,`房卡 ${r.no}`,'#fff');return;}
+    case'meal':{if(!h||h.kind!=='card'){toast('先到櫃枱接待客人，取得登記卡','',p.id);return;}
+      h.meal=it.meal;sfx.pick();floatText(p.x,p.y-50,MEALS[it.meal].label,MEALS[it.meal].color);return;}
+    case'bed':{const r=it.room;
+      if(r.state==='OC'){toast(`${r.no} 有客人入住，不用執房`,'',p.id);return;}
+      if(r.state==='VC'){toast(`${r.no} 已經是 VC（空房已清潔）`,'',p.id);return;}
+      const need=[null,'linen','amenity'][r.step];
+      if(r.step===0){if(h){orderSlip(p,r,h);return;}
+        startAct(p,1.1,'拆床',()=>{r.step=1;p.hold={kind:'dirty'};sfx.pick();});return;}
+      if(!h||h.kind!==need){if(h)orderSlip(p,r,h);else toast(r.step===1?'要先到布草車取乾淨布草':'要先到備品架取備品','',p.id);return;}
+      startAct(p,r.step===1?1.5:0.9,r.step===1?'鋪床':'補備品',()=>{p.hold=null;
+        if(r.step===1){r.step=2;sfx.pick();}
+        else{r.state='VC';r.step=0;G.stats.clean++;addScore(60,r.cx,r.bed.y+20);sfx.good();burst(r.cx,r.bed.y+r.bed.h/2,['#7fe3b0','#fff','#ffd75e'],24);
+          toast(`${r.no} 執房完成，房態變成 <b>VC</b>，可以分配給客人`,'good',p.id);}});return;}
+    case'chute':if(h&&h.kind==='dirty'){p.hold=null;addScore(10,CHUTE.x+22,CHUTE.y);sfx.drop();}else toast('污衣槽只收污布草','',p.id);return;
+    case'shelf':if(!h){p.hold={kind:'amenity'};sfx.pick();}else toast('手上已有物品','',p.id);return;
+    case'cart':if(!h){p.hold={kind:'linen'};sfx.pick();}else toast('手上已有物品','',p.id);return;
+  }
+}
+function orderSlip(p,r,h){
+  const names={linen:'乾淨布草',amenity:'備品',dirty:'污布草',card:'登記卡'};
+  toast(`次序錯了！${r.no} 現在要<b>${['先拆床收走污布草','鋪上乾淨床單','補充備品'][r.step]}</b>（你拿着${names[h.kind]}）`,'bad',p.id);
+  G.mistakes.push({key:'order',title:'執房次序錯誤',tip:'正確次序：拆床、收走污布草 → 鋪上乾淨床單 → 補充備品。次序錯了要重做，浪費時間。'});sfx.bad();
+}
+function finishCheckin(p,g,card){
+  if(!card.room){toast('還未取房卡','',p.id);return;}
+  if(card.meal==null){toast('還未選膳食券','',p.id);return;}
+  const r=card.room;const errs=[];
+  if(r.state==='OC'){
+    mistake('occ',`把已有人住的 ${r.no} 再分配給客人`,'房態 OC（Occupied）＝房間已有客人入住。重複分房會造成嚴重投訴，配房前一定要看房態表。',g.x,g.y-40,60);
+    r.keyOut=false;p.hold=null;g.mood=-1;leave(g,false);toast(`<b>嚴重錯誤：</b>${r.no} 已經有人住！客人憤怒離開`,'bad',p.id);return;}
+  if(r.type!==g.type)errs.push(['type_'+g.type,`客人要${TYPES[g.type].zh}，你給了${TYPES[r.type].zh}`,TYPES[g.type].tip]);
+  if(r.state==='VD')errs.push(['dirty',`把未清潔的 ${r.no}（VD）分配給客人`,'房態 VD（Vacant Dirty）＝空房但未清潔，不可以分配給客人。只有 VC（Vacant Clean）才可以分房。']);
+  if(card.meal!==g.meal)errs.push(['meal_'+g.meal,`客人要 ${MEALS[g.meal].code}，你給了「${MEALS[card.meal].label}」`,MEALS[g.meal].tip]);
+  p.hold=null;r.state='OC';r.step=0;r.keyOut=false;r.occ=rand(30,55);r.pendingOut=false;
+  G.stats.in++;
+  if(!errs.length){const bonus=Math.round(50*g.patience/g.maxP);addScore(100+bonus,g.x,g.y-40);g.mood=1;sfx.good();
+    burst(g.x,g.y-10,['#ffd75e','#7fe3b0','#fff','#f2994a'],26);toast(`入住完成！${r.no} ${TYPES[r.type].zh} · ${MEALS[g.meal].code}`,'good',p.id);}
+  else{errs.forEach(e=>mistake(e[0],e[1],e[2],g.x,g.y-40,40));g.mood=-1;toast('<b>客人投訴：</b>'+errs.map(e=>e[1]).join('；'),'bad',p.id);}
+  leave(g,true);
+}
+function drop(p){if(G.phase!=='play'||p.act||!p.hold)return;const h=p.hold;
+  if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(g){g.hasCard=false;g.cardBy=null;}if(h.room)h.room.keyOut=false;toast('登記卡已交回櫃枱，可以重新接待','',p.id);}
+  p.hold=null;sfx.drop();puff(p.x,p.y-30);}
+
+/* ---------- input ---------- */
+const keys={};
+const BIND=[{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],act:['Space','KeyE'],drop:['KeyQ']},
+            {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],act:['Enter','NumpadEnter'],drop:['Slash','ShiftRight','Period']}];
+function bindFor(i){if(G&&G.n===1&&i===0)return{up:[...BIND[0].up,...BIND[1].up],down:[...BIND[0].down,...BIND[1].down],left:[...BIND[0].left,...BIND[1].left],right:[...BIND[0].right,...BIND[1].right],act:[...BIND[0].act,...BIND[1].act],drop:[...BIND[0].drop,...BIND[1].drop]};return BIND[i];}
+addEventListener('keydown',e=>{
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;
+  if(!G)return;G.players.forEach(p=>{const b=bindFor(p.id);if(b.act.includes(e.code))interact(p);if(b.drop.includes(e.code))drop(p);});
+});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+// touch
+const touch={x:0,y:0,on:false};
+const touchEl=document.getElementById('touch'),stick=document.getElementById('stick'),knob=document.getElementById('knob');
+if('ontouchstart' in window||navigator.maxTouchPoints>0)touchEl.classList.add('on');
+function stickMove(e){const t=[...e.touches].find(t=>t.target===stick||stick.contains(t.target))||e.touches[0];if(!t)return;
+  const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=t.clientX-cx,dy=t.clientY-cy;const m=Math.hypot(dx,dy),max=r.width/2;
+  if(m>max){dx*=max/m;dy*=max/m;}touch.x=dx/max;touch.y=dy/max;touch.on=true;const s=170/r.width;knob.style.transform=`translate(${dx*s}px,${dy*s}px)`;e.preventDefault();}
+stick.addEventListener('touchstart',stickMove,{passive:false});stick.addEventListener('touchmove',stickMove,{passive:false});
+stick.addEventListener('touchend',()=>{touch.x=touch.y=0;touch.on=false;knob.style.transform='';});
+document.getElementById('tAct').addEventListener('touchstart',e=>{e.preventDefault();G&&interact(G.players[0]);},{passive:false});
+document.getElementById('tDrop').addEventListener('touchstart',e=>{e.preventDefault();G&&drop(G.players[0]);},{passive:false});
+
+/* ---------- physics ---------- */
+const PR=15;
+function collide(p){
+  for(const s of solids){
+    const cx=clamp(p.x,s.x,s.x+s.w),cy=clamp(p.y,s.y,s.y+s.h);let dx=p.x-cx,dy=p.y-cy;const d=Math.hypot(dx,dy);
+    if(d<PR){if(d===0){dy=-1;dx=0;}const k=(PR-(d||0))/(d||1);p.x+=dx*k;p.y+=dy*k;}
+  }
+}
+function updatePlayers(dt){
+  const list=interactables();
+  G.players.forEach(p=>{
+    const b=bindFor(p.id);let mx=0,my=0;
+    const down=a=>a.some(k=>keys[k]);
+    if(down(b.left))mx--;if(down(b.right))mx++;if(down(b.up))my--;if(down(b.down))my++;
+    if(p.id===0&&touch.on){mx=touch.x;my=touch.y;}
+    const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m;}
+    if(p.act||G.phase!=='play'){mx=my=0;}
+    const sp=210;p.vx+= (mx*sp-p.vx)*Math.min(1,dt*14);p.vy+=(my*sp-p.vy)*Math.min(1,dt*14);
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(Math.hypot(mx,my)>.2){p.face={x:mx,y:my};p.walk+=dt*12;}else p.walk*=.8;
+    collide(p);
+    // target: nearest within reach, weighted toward facing
+    let best=null,bd=1e9;
+    list.forEach(it=>{const d=rectDist(p.x,p.y,it.rect);if(d>32)return;
+      const cx=it.rect.x+it.rect.w/2,cy=it.rect.y+it.rect.h/2;const fx=cx-p.x,fy=cy-p.y,fl=Math.hypot(fx,fy)||1;
+      const score=d-((fx*p.face.x+fy*p.face.y)/fl)*8;if(score<bd){bd=score;best=it;}});
+    p.target=best;
+    if(p.act){p.act.t+=dt;if(Math.random()<dt*8)sfx.work();if(p.act.t>=p.act.dur){const f=p.act.done;p.act=null;f();}}
+  });
+  // player-player separation
+  for(let i=0;i<G.players.length;i++)for(let j=i+1;j<G.players.length;j++){const a=G.players[i],b=G.players[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+    if(d<PR*2&&d>0){const k=(PR*2-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;collide(a);collide(b);}}
+}
+function updateGuests(dt){
+  G.guests.forEach(g=>{
+    if(g.path.length){const t=g.path[0];const dx=t.x-g.x,dy=t.y-g.y,d=Math.hypot(dx,dy),sp=g.state==='leaving'?140:120;
+      if(d<3){g.path.shift();if(!g.path.length&&g.state==='walking'){g.state='waiting';}}
+      else{g.x+=dx/d*sp*dt;g.y+=dy/d*sp*dt;g.walk+=dt*10;}}
+    if(g.state==='waiting'&&G.phase==='play'){g.patience-=dt*(g.hasCard?0.6:1);
+      if(g.patience<=0){
+        if(g.kind==='in'){if(g.hasCard){const p=G.players[g.cardBy];if(p&&p.hold&&p.hold.gid===g.id){if(p.hold.room)p.hold.room.keyOut=false;p.hold=null;}}
+          mistake('timeout_in','入住客人等太久，憤怒離開','前堂要留意排隊情況。隊友之間要分工：一人負責接待，一人負責執房，有空就互相幫忙。',g.x,g.y-40,40);toast('客人等太久，離開了！','bad');}
+        else{const r=g.room;r.state='VD';r.step=0;r.pendingOut=false;
+          mistake('timeout_out',`${r.no} 退房客人等太久`,'退房也是前堂的重要工作，結帳太慢會令客人留下差評，房間也遲了可以執。',g.x,g.y-40,30);}
+        g.mood=-1;leave(g,false);}}
+  });
+  G.guests=G.guests.filter(g=>!(g.state==='leaving'&&!g.path.length));
+}
+function updateWorld(dt){
+  if(G.phase!=='play')return;
+  G.t-=dt;
+  // spawns
+  G.spawnIn-=dt;
+  if(G.spawnIn<=0){const ok=spawnCheckin();const prog=1-G.t/ROUND;G.spawnIn=ok?(rand(13,18)-prog*5)*(G.n===1?1.35:1):2;}
+  rooms.forEach(r=>{if(r.state==='OC'){r.occ-=dt;if(r.occ<=0&&!r.pendingOut){if(!spawnCheckout(r))r.occ=2;}}});
+  if(G.t<=10&&Math.ceil(G.t)!==Math.ceil(G.t+dt))sfx.tick();
+  if(G.t<=0){G.t=0;endGame();}
+}
+function updateFx(dt){
+  G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy+=420*dt;else{p.vx*=.95;p.vy*=.95;p.r+=dt*8;}p.life-=dt;});
+  G.parts=G.parts.filter(p=>p.life>0);
+  G.floats.forEach(f=>{f.y-=dt*40;f.life-=dt;});G.floats=G.floats.filter(f=>f.life>0);
+  G.shake=Math.max(0,G.shake-dt);
+}
+
+/* ---------- drawing ---------- */
+function drawBed(r){
+  const b=r.bed,c=ctx,top=r.top;
+  blob(c,b.x+b.w/2,b.y+b.h/2+6,b.w/2+4,b.h/2+2,.16);
+  const beds=r.type==='twin'?[{x:b.x,w:56},{x:b.x+b.w-56,w:56}]:[{x:b.x,w:b.w}];
+  beds.forEach(bd=>{
+    const hy=top?b.y:b.y+b.h-12;
+    c.fillStyle='#5a3b26';c.fillRect(bd.x-3,hy-(top?4:0),bd.w+6,16);
+    c.fillStyle='#e8e2d6';c.fillRect(bd.x,b.y+(top?12:0),bd.w,b.h-12);
+    const my=top?b.y+12:b.y, mh=b.h-12;
+    if(r.state==='VD'&&r.step===1){ // stripped
+      c.fillStyle='#f3efe6';c.fillRect(bd.x+2,my+2,bd.w-4,mh-4);c.strokeStyle='rgba(150,140,120,.35)';c.lineWidth=1;
+      for(let x=bd.x+10;x<bd.x+bd.w-4;x+=12)for(let y=my+10;y<my+mh-4;y+=12){c.beginPath();c.arc(x,y,1.2,0,7);c.stroke();}
+      return;}
+    const pw=bd.w>70?(bd.w-18)/2:bd.w-12;const py=top?my+4:my+mh-24;
+    if(r.state==='VD'&&r.step===0){ // messy
+      c.fillStyle='#c9c0d6';c.beginPath();c.moveTo(bd.x,my+(top?26:0));c.lineTo(bd.x+bd.w,my+(top?34:-4));c.lineTo(bd.x+bd.w+4,my+mh-(top?0:24));c.lineTo(bd.x-2,my+mh-(top?6:30));c.closePath();c.fill();
+      c.strokeStyle='rgba(90,70,110,.35)';c.lineWidth=2;for(let k=0;k<4;k++){c.beginPath();c.moveTo(bd.x+6+k*bd.w/4,my+30);c.quadraticCurveTo(bd.x+20+k*bd.w/4,my+mh/2,bd.x+k*bd.w/4,my+mh-10);c.stroke();}
+      c.save();c.translate(bd.x+bd.w/2,py+10);c.rotate(-.3);c.fillStyle='#f6f3ee';rr(c,-pw/2,-9,pw,18,6);c.fill();c.restore();
+      return;}
+    // made (step2, VC, OC)
+    c.fillStyle='#ffffff';c.fillRect(bd.x+1,my+(top?24:0),bd.w-2,mh-24);
+    c.fillStyle=r.accent;c.fillRect(bd.x+1,top?my+mh-30:my+16,bd.w-2,12);
+    c.fillStyle='rgba(0,0,0,.05)';c.fillRect(bd.x+1,top?my+24:my+mh-28,bd.w-2,4);
+    if(bd.w>70){c.fillStyle='#fbfaf6';rr(c,bd.x+6,py,pw,20,6);c.fill();rr(c,bd.x+12+pw,py,pw,20,6);c.fill();}
+    else{c.fillStyle='#fbfaf6';rr(c,bd.x+6,py,pw,20,6);c.fill();}
+    if(r.state==='OC'){c.fillStyle='rgba(120,130,150,.25)';c.beginPath();c.ellipse(bd.x+bd.w/2,my+mh/2+(top?10:-10),bd.w*.3,mh*.25,0,0,7);c.fill();}
+  });
+  if(r.state==='VD'&&r.step===0){c.fillStyle='#f6f3ee';c.save();c.translate(b.x+b.w+20,top?b.y+b.h+14:b.y-14);c.rotate(.5);rr(c,-12,-6,24,12,3);c.fill();c.restore();}
+  if(r.state==='VC'){const ax=b.x+b.w+12,ay=top?b.y+40:b.y+b.h-56;c.fillStyle='#c79a5b';rr(c,ax,ay,18,14,3);c.fill();
+    ['#7fd1c7','#f3c9d9','#fff3b0'].forEach((col,k)=>{c.fillStyle=col;c.fillRect(ax+2+k*5,ay-4,4,8);});}
+  if(r.state==='OC'){const lx=b.x-28,ly=top?b.y+b.h+6:b.y-32;c.fillStyle='#3b4a6b';rr(c,lx,ly,22,28,3);c.fill();c.fillStyle='#262c3a';c.fillRect(lx+8,ly-4,6,5);}
+}
+function drawPlate(r){
+  const p=r.plate,c=ctx;const col={VC:'#2fbf71',VD:'#e5484d',OC:'#8796ad'}[r.state];
+  c.fillStyle='rgba(10,16,26,.85)';c.fillRect(p.x,p.y,p.w,p.h);c.fillStyle=col;c.fillRect(p.x+p.w-30,p.y,30,p.h);
+  c.font=`700 12px ${FONT}`;c.fillStyle='#fff';c.fillText(r.no,p.x+6,p.y+14.5);
+  c.font=`900 11px ${FONT}`;c.fillStyle='#fff';c.textAlign='center';c.fillText(r.state,p.x+p.w-15,p.y+14.5);c.textAlign='left';
+  if(r.state==='VD'){ // step dots
+    const label=['待拆床','待鋪床','待補備品'][r.step];c.font=`700 10px ${FONT}`;
+    const tw=c.measureText(label).width+10,ty=r.top?p.y+p.h+2:p.y-16;c.fillStyle='#e5484d';c.fillRect(r.cx-tw/2,ty,tw,14);c.fillStyle='#fff';c.textAlign='center';c.fillText(label,r.cx,ty+10.5);c.textAlign='left';}
+  // type label inside room near door
+  c.font=`700 11px ${FONT}`;c.fillStyle='rgba(60,45,30,.65)';c.textAlign='center';
+  c.fillText(`${TYPES[r.type].zh} ${TYPES[r.type].en}`,r.cx,r.top?CORR_Y0-22:CORR_Y1+30);c.textAlign='left';
+}
+function drawKeyRack(){
+  const c=ctx;
+  rooms.forEach((r,i)=>{const x=KEYRACK.x+6+i*45,y=KEYRACK.y+3;
+    c.fillStyle='#2e1f12';c.fillRect(x+2,y+2,38,34);
+    c.fillStyle='#c9a24a';c.beginPath();c.arc(x+21,y+6,2,0,7);c.fill();
+    if(!r.keyOut){const col={VC:'#2fbf71',VD:'#e5484d',OC:'#8796ad'}[r.state];
+      c.fillStyle='#f4efe4';c.fillRect(x+8,y+8,26,20);c.fillStyle=col;c.fillRect(x+8,y+8,26,5);
+      c.fillStyle='#1a2333';c.font=`900 10px ${FONT}`;c.textAlign='center';c.fillText(r.no,x+21,y+24);c.textAlign='left';}
+    c.fillStyle='#f3dfb0';c.font=`700 9px ${FONT}`;c.textAlign='center';c.fillText(TYPES[r.type].en,x+21,y+46);c.textAlign='left';
+  });
+  MEALS.forEach((m,i)=>{const x=MEALRACK.x+6+i*42;c.fillStyle='#f3dfb0';c.font=`700 9px ${FONT}`;c.textAlign='center';
+    c.fillText(m.label,x+19,MEALRACK.y+52);c.textAlign='left';});
+}
+function drawPerson(x,y,o){
+  const c=ctx;const bob=Math.sin(o.walk)*1.6;const sw=Math.sin(o.walk)*4;
+  blob(c,x,y+12,15,6,.22);
+  const fx=o.face?o.face.x:0,fy=o.face?o.face.y:1;const fl=Math.hypot(fx,fy)||1,ux=fx/fl,uy=fy/fl;
+  // hands
+  c.fillStyle=o.skin;
+  c.beginPath();c.arc(x-14+uy*sw*.3,y+2-bob+ux*sw*.3,4,0,7);c.fill();
+  c.beginPath();c.arc(x+14-uy*sw*.3,y+2-bob-ux*sw*.3,4,0,7);c.fill();
+  // body
+  c.fillStyle=shade(o.cloth,-.3);rr(c,x-14,y-10-bob,28,22,9);c.fill();
+  c.fillStyle=o.cloth;rr(c,x-12,y-10-bob,24,19,8);c.fill();
+  if(o.staff){c.fillStyle='#e8b949';c.fillRect(x-1,y-8-bob,2,14);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(x-5,y-9-bob,10,3);}
+  // head
+  const hx=x+ux*2.5,hy=y-16-bob+uy*1.5;
+  c.fillStyle=o.skin;c.beginPath();c.arc(hx,hy,10,0,7);c.fill();
+  c.fillStyle=o.hair;c.beginPath();c.arc(hx-ux*3,hy-uy*3-2,9.5,0,7);c.fill();
+  c.fillStyle=o.skin;c.beginPath();c.arc(hx+ux*3.5,hy+uy*3.5+1,7,0,7);c.fill();
+  // eyes
+  if(uy>-0.5){c.fillStyle='#1a1a1a';const ex=hx+ux*5,ey=hy+uy*3+1;c.fillRect(ex-4-ux,ey-1,2,3);c.fillRect(ex+2-ux,ey-1,2,3);}
+  if(o.staff){c.fillStyle=shade(o.cloth,-.35);rr(c,hx-8,hy-15,16,8,2);c.fill();c.fillStyle='#e8b949';c.fillRect(hx-8,hy-9,16,2);}
+}
+function drawItem(it,x,y){
+  const c=ctx;c.save();c.translate(x,y);
+  blob(c,0,10,12,3,.15);
+  if(it.kind==='card'){c.fillStyle='#fff';c.fillRect(-15,-10,30,20);c.fillStyle='#21a196';c.fillRect(-15,-10,30,5);
+    c.fillStyle='#c5ccd6';c.fillRect(-11,-1,14,2);c.fillRect(-11,3,10,2);
+    if(it.room){c.fillStyle='#e8b949';c.fillRect(4,-3,10,9);c.fillStyle='#1a2333';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(it.room.no.slice(2),9,4);}
+    if(it.meal!=null){c.fillStyle=MEALS[it.meal].color;c.fillRect(-15,8,30,4);}}
+  else if(it.kind==='linen'){for(let k=0;k<3;k++){c.fillStyle=k%2?'#eef3fa':'#fff';rr(c,-13,-8+k*5,26,7,2);c.fill();}c.fillStyle='#8fb4e8';c.fillRect(-13,-1,26,2);}
+  else if(it.kind==='dirty'){c.fillStyle='#b8ac98';c.beginPath();c.ellipse(0,0,14,9,.2,0,7);c.fill();c.fillStyle='#9d907b';c.beginPath();c.ellipse(-4,-3,7,4,.6,0,7);c.fill();c.fillStyle='#cfc4b1';c.beginPath();c.ellipse(6,2,6,3,-.4,0,7);c.fill();}
+  else if(it.kind==='amenity'){c.fillStyle='#c79a5b';rr(c,-12,-3,24,12,3);c.fill();['#7fd1c7','#f3c9d9','#fff3b0','#b9d7ff'].forEach((col,k)=>{c.fillStyle=col;rr(c,-10+k*5.5,-11,5,10,2);c.fill();});}
+  c.restore();
+}
+function drawGuest(g){
+  const c=ctx;
+  const face=g.state==='waiting'?{x:0,y:-1}:(g.path[0]?{x:g.path[0].x-g.x,y:g.path[0].y-g.y}:{x:0,y:-1});
+  // suitcase
+  if(g.kind==='in'||g.state==='leaving'&&g.kind==='out'){c.fillStyle='#3b4a6b';rr(c,g.x+14,g.y-2,12,18,2);c.fill();c.fillStyle='#262c3a';c.fillRect(g.x+18,g.y-6,4,4);}
+  // patience ring
+  if(g.state==='waiting'){const r=g.patience/g.maxP;const col=r>.55?'#2fbf71':r>.28?'#f5c542':'#e5484d';
+    c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(g.x,g.y+10,24,10,0,0,Math.PI*2);c.stroke();
+    c.strokeStyle=col;c.beginPath();c.ellipse(g.x,g.y+10,24,10,0,-Math.PI/2,-Math.PI/2+Math.PI*2*r);c.stroke();}
+  drawPerson(g.x,g.y,{walk:g.walk,face,skin:g.skin,cloth:g.cloth,hair:g.hair});
+  if(g.mood!==0&&g.state==='leaving'){c.font=`900 18px ${FONT}`;c.textAlign='center';c.fillStyle=g.mood>0?'#2fbf71':'#e5484d';c.fillText(g.mood>0?'♥':'!!',g.x,g.y-34);c.textAlign='left';}
+  // request card below
+  if(g.state==='waiting'){
+    const bx=g.x-76,by=g.y+28,w=152,h=g.kind==='in'?60:40;
+    c.fillStyle='rgba(0,0,0,.18)';c.fillRect(bx+3,by+4,w,h);
+    c.fillStyle='#fffdf8';c.fillRect(bx,by,w,h);
+    c.beginPath();c.moveTo(g.x-7,by);c.lineTo(g.x,by-7);c.lineTo(g.x+7,by);c.fill();
+    const tab=g.kind==='in'?'#21a196':'#8b6cf0';c.fillStyle=tab;c.fillRect(bx,by,5,h);
+    c.font=`900 11px ${FONT}`;c.fillStyle=tab;c.fillText(g.kind==='in'?'入住 CHECK-IN':'退房 CHECK-OUT',bx+12,by+15);
+    if(g.kind==='in'){
+      c.font=`500 12px ${FONT}`;c.fillStyle='#2a3344';c.fillText(g.desc,bx+12,by+32);
+      c.font=`700 11px ${FONT}`;c.fillStyle='#6b7486';c.fillText('膳食計劃',bx+12,by+51);
+      c.font=`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(MEALS[g.meal].code,bx+66,by+52);
+      if(g.hasCard){c.fillStyle=PCOL[g.cardBy];c.fillRect(bx+w-46,by+6,40,15);c.fillStyle='#fff';c.font=`700 10px ${FONT}`;c.textAlign='center';c.fillText('處理中',bx+w-26,by+17);c.textAlign='left';}
+    }else{c.font=`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(`房間 ${g.room.no}`,bx+12,by+34);}
+  }
+}
+function drawHighlight(p){
+  const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
+  c.save();c.strokeStyle=p.col;c.lineWidth=3;c.globalAlpha=.65+Math.sin(t*6)*.25;c.strokeRect(r.x-3,r.y-3,r.w+6,r.h+6);c.restore();
+  const label=hintFor(p,it);if(!label)return;
+  c.font=`700 12px ${FONT}`;const w=c.measureText(label).width+16;
+  let lx=clamp(p.x-w/2,4,W-w-4),ly=p.y+22;
+  c.fillStyle='rgba(12,20,33,.9)';c.fillRect(lx,ly,w,20);c.fillStyle=p.col;c.fillRect(lx,ly,3,20);
+  c.fillStyle='#fff';c.fillText(label,lx+9,ly+14);
+}
+function drawPlayer(p){
+  drawPerson(p.x,p.y,{walk:p.walk,face:p.face,skin:'#f4c8a0',cloth:p.col,hair:['#2a1c14','#111','#4a3020','#2a1c14'][p.id],staff:true});
+  const c=ctx;
+  // name tag
+  c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillStyle=p.col;c.fillRect(p.x-12,p.y-50,24,14);c.fillStyle='#fff';c.fillText('P'+(p.id+1),p.x,p.y-39.5);c.textAlign='left';
+  if(p.hold)drawItem(p.hold,p.x,p.y-66);
+  if(p.act){const k=p.act.t/p.act.dur;c.fillStyle='rgba(12,20,33,.9)';c.fillRect(p.x-26,p.y-72,52,16);c.fillStyle='#2fbf71';c.fillRect(p.x-24,p.y-70,48*k,12);
+    c.font=`700 10px ${FONT}`;c.fillStyle='#fff';c.textAlign='center';c.fillText(p.act.label,p.x,p.y-60.5);c.textAlign='left';}
+}
+function render(){
+  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);
+  c.save();if(G&&G.shake>0)c.translate(rand(-5,5)*G.shake*4,rand(-5,5)*G.shake*4);
+  c.drawImage(bg,0,0,W,H);
+  if(G){
+    rooms.forEach(drawBed);rooms.forEach(drawPlate);drawKeyRack();
+    // y-sorted actors
+    const actors=[...G.guests.map(g=>({y:g.y,f:()=>drawGuest(g)})),...G.players.map(p=>({y:p.y,f:()=>drawPlayer(p)}))].sort((a,b)=>a.y-b.y);
+    actors.forEach(a=>a.f());
+    G.players.forEach(drawHighlight);
+    G.parts.forEach(p=>{c.globalAlpha=clamp(p.life,0,1);c.fillStyle=p.col;
+      if(p.star){c.save();c.translate(p.x,p.y);c.rotate(p.life*8);c.fillRect(-p.r,-p.r/3,p.r*2,p.r*.66);c.fillRect(-p.r/3,-p.r,p.r*.66,p.r*2);c.restore();}
+      else{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}});c.globalAlpha=1;
+    G.floats.forEach(f=>{c.globalAlpha=clamp(f.life*1.5,0,1);c.font=`900 20px ${FONT}`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,16,26,.8)';c.strokeText(f.t,f.x,f.y);c.fillStyle=f.col;c.fillText(f.t,f.x,f.y);c.textAlign='left';});c.globalAlpha=1;
+  }
+  // lighting: warm lobby glow + vignette
+  const g1=c.createRadialGradient(290,520,10,290,520,260);g1.addColorStop(0,'rgba(255,214,140,.14)');g1.addColorStop(1,'rgba(255,214,140,0)');c.fillStyle=g1;c.fillRect(0,0,W,H);
+  const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+  if(G&&G.t<=10&&G.phase==='play'){c.fillStyle=`rgba(229,72,77,${(Math.sin(performance.now()/150)+1)*.04})`;c.fillRect(0,0,W,H);}
+  c.restore();
+}
+
+/* ---------- HUD ---------- */
+const $=id=>document.getElementById(id);
+const chipsEl=$('chips');
+function hud(){
+  if(!G)return;
+  $('score').textContent=G.score;
+  const s=Math.ceil(G.t);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('timebar').style.width=(G.t/ROUND*100)+'%';$('timerBox').classList.toggle('warn',G.t<=20&&G.phase==='play');
+  $('sIn').textContent=G.stats.in;$('sClean').textContent=G.stats.clean;$('sBad').textContent=G.stats.bad;
+  const html=rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');
+  if(chipsEl._h!==html){chipsEl.innerHTML=html;chipsEl._h=html;}
+}
+
+/* ---------- flow ---------- */
+const countEl=$('count');
+function startGame(n){
+  newGame(n);$('startScreen').classList.add('hide');$('endScreen').classList.add('hide');toastBox.innerHTML='';
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
+}
+function endGame(){
+  if(G.ended)return;G.ended=true;G.phase='end';sfx.end();
+  setTimeout(()=>{
+    const sc=G.score,stars=sc>=1100?3:sc>=650?2:sc>=250?1:0;
+    $('finalScore').textContent=sc;$('rank').textContent=['見習生','前堂接待員','值班經理','酒店總經理'][stars];
+    $('tIn').textContent=G.stats.in;$('tClean').textContent=G.stats.clean;$('tBad').textContent=G.stats.bad;
+    const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z" fill="${on?'#e8b949':'none'}" stroke="${on?'#e8b949':'#5a6a85'}" stroke-width="1.5"/></svg>`;
+    $('stars').innerHTML=[0,1,2].map(i=>star(i<stars)).join('');
+    const grp={};G.mistakes.forEach(m=>{(grp[m.key]=grp[m.key]||{...m,n:0}).n++;});
+    const items=Object.values(grp).sort((a,b)=>b.n-a.n);
+    $('review').innerHTML=items.length?items.map(m=>`<div class="rv"><b>${m.title}<span>×${m.n}</span></b><p>${m.tip}</p></div>`).join('')
+      :'<div class="rv ok"><b>零失誤！</b><p>房型、膳食計劃和房態全部正確，你們是專業的酒店團隊。</p></div>';
+    $('endScreen').classList.remove('hide');
+  },900);
+}
+$('b1').onclick=()=>startGame(1);$('b2').onclick=()=>startGame(2);
+$('again').onclick=()=>startGame(G?G.n:1);
+$('menu').onclick=()=>{$('endScreen').classList.add('hide');$('startScreen').classList.remove('hide');G=null;makeRooms();};
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(G){
+    if(G.phase==='count'){const before=Math.ceil(G.count);G.count-=dt;const after=Math.ceil(G.count);
+      if(G.count<=0){G.phase='play';countEl.textContent='';sfx.bell();toast('開始營業！留意櫃枱的客人','good');}
+      else{countEl.textContent=after>3?'':after;if(after!==before&&after>0)sfx.tick();}}
+    updatePlayers(dt);updateGuests(dt);updateWorld(dt);updateFx(dt);hud();
+  }
+  render();requestAnimationFrame(loop);
+}
+makeRooms();
+(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>{buildBG();requestAnimationFrame(loop);});
+// testing hook
+window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms};
+})();
+</script>
+</body>
+</html>
