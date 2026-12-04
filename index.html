@@ -103,7 +103,9 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
 #knob{position:absolute;left:55px;top:55px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.5)}
 .tbtn{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#1a2333;font-family:var(--font)}
 #tAct{right:50px;bottom:60px;width:120px;height:120px;background:var(--gold);font-size:24px}
-#tDrop{right:190px;bottom:40px;width:76px;height:76px;background:rgba(255,255,255,.75);font-size:15px}
+#tSwap{right:190px;bottom:40px;width:76px;height:76px;background:rgba(255,255,255,.75);font-size:15px}
+#touch.duo #tSwap,#swap.hide{display:none}
+#swap{position:absolute;left:112px;bottom:22px;z-index:6;background:var(--gold);border:0;color:#1a2333;font-family:var(--font);font-size:12px;font-weight:900;padding:4px 10px;cursor:pointer}
 #mute{position:absolute;left:22px;bottom:22px;z-index:6;background:rgba(15,24,38,.7);border:1px solid #2c3a52;color:#cfe0f5;font-family:var(--font);font-size:12px;padding:4px 8px;cursor:pointer}
 </style>
 </head>
@@ -124,7 +126,8 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
   <div id="toasts"></div>
   <div id="count"></div>
   <button id="mute">音效：開</button>
-  <div id="touch"><div id="stick"><div id="knob"></div></div><div class="tbtn" id="tDrop">放下</div><div class="tbtn" id="tAct">動作</div></div>
+  <button id="swap" class="hide">切換角色（Tab）</button>
+  <div id="touch"><div id="stick"><div id="knob"></div></div><div class="tbtn" id="tSwap">切換</div><div class="tbtn" id="tAct">動作</div></div>
 
   <div class="overlay" id="startScreen">
     <div class="panel">
@@ -134,7 +137,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="sub">酒店大混亂 · 前堂＋房務</div>
         <p class="desc">客人一個接一個到達，有人要入住，有人要退房，退房後的房間又要盡快執好。<br>你們要按客人的需要配對房型、給對膳食券，還要按正確次序執房。<br>分工合作，3 分鐘內爭取最高分！</p>
         <div class="btns">
-          <button class="big" id="b1">1 人玩<small>WASD／方向鍵</small></button>
+          <button class="big" id="b1">1 人玩<small>你＋NPC 隊友</small></button>
           <button class="big alt" id="b2">2 人同機<small>同一部電腦合作</small></button>
         </div>
         <div class="deco"></div><div class="deco2"></div>
@@ -142,9 +145,10 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
       <div class="r">
         <h3>操作</h3>
         <div class="keys">
-          <div class="kcard"><b><i style="background:#f2994a"></i>玩家 1</b><p>移動 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>動作 <kbd>空白鍵</kbd> 或 <kbd>E</kbd><br>放下物品 <kbd>Q</kbd></p></div>
-          <div class="kcard"><b><i style="background:#3b82f6"></i>玩家 2</b><p>移動 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><br>動作 <kbd>Enter</kbd><br>放下物品 <kbd>/</kbd></p></div>
+          <div class="kcard"><b><i style="background:#f2994a"></i>玩家 1</b><p>移動 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>動作 <kbd>空白鍵</kbd> 或 <kbd>E</kbd><br>切換角色 <kbd>Tab</kbd>（1 人模式）</p></div>
+          <div class="kcard"><b><i style="background:#3b82f6"></i>玩家 2</b><p>移動 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><br>動作 <kbd>Enter</kbd><br>拿錯東西：丟進<b style="display:inline">垃圾桶</b></p></div>
         </div>
+        <p style="font-size:13px;line-height:1.7;color:#3d4a5f;margin:-10px 0 18px">1 人模式：你負責一邊，NPC 隊友負責另一邊，隨時按 <kbd>Tab</kbd> 切換做前堂或房務。</p>
         <h3>工作流程</h3>
         <div class="flow">
           <div><b>① 接待</b>在櫃枱接待客人，取得登記卡，看清楚客人需要甚麼房型和膳食。</div>
@@ -271,7 +275,9 @@ for(let c=1;c<3;c++){const x=HX0+RW*c-5;S(x,0,10,CORR_Y0);S(x,CORR_Y1,10,H-CORR_
 const CHUTE={x:HX0+RW-22,y:CORR_Y0,w:44,h:30,name:'污衣槽'};
 const SHELF={x:HX0+RW*2-24,y:CORR_Y1-32,w:48,h:32,name:'備品架'};
 const CART={x:HX1-62,y:290,w:56,h:60,name:'布草車'};
-[CHUTE,SHELF,CART].forEach(o=>S(o.x,o.y,o.w,o.h));
+const TRASH_F={x:20,y:18,w:38,h:38,name:'垃圾桶'},TRASH_H={x:598,y:340,w:36,h:36,name:'垃圾桶'};
+const MIDY=(CORR_Y0+CORR_Y1)/2;
+[CHUTE,SHELF,CART,TRASH_F,TRASH_H].forEach(o=>S(o.x,o.y,o.w,o.h));
 
 const ROOMDEF=[['1201','single',0,true],['1202','twin',1,true],['1203','double',2,true],['1204','double',0,false],['1205','twin',1,false],['1206','suite',2,false]];
 const ACCENTS=['#21a196','#8b6cf0','#e5484d','#f2994a','#3b82f6','#e8b949'];
@@ -409,6 +415,9 @@ function buildBG(){
   blob(c,CART.x+28,CART.y+62,30,7,.2);c.fillStyle='#8c95a6';c.fillRect(CART.x,CART.y,CART.w,CART.h);c.fillStyle='#c8ced8';c.fillRect(CART.x+4,CART.y+4,CART.w-8,CART.h-8);
   for(let k=0;k<4;k++){c.fillStyle='#ffffff';c.fillRect(CART.x+8,CART.y+8+k*12,CART.w-16,9);c.fillStyle='#dfe6f0';c.fillRect(CART.x+8,CART.y+15+k*12,CART.w-16,2);}
   [[CART.x+4,CART.y+CART.h],[CART.x+CART.w-8,CART.y+CART.h]].forEach(([x,y])=>{c.fillStyle='#262c3a';c.beginPath();c.arc(x+2,y,3,0,7);c.fill();});
+  const bin=(o)=>{blob(c,o.x+o.w/2,o.y+o.h+2,o.w/2+2,6,.2);c.fillStyle='#2f6b4f';c.fillRect(o.x+3,o.y+4,o.w-6,o.h-6);c.fillStyle='#3f8a66';c.fillRect(o.x,o.y,o.w,8);c.fillStyle='#1f4a37';c.fillRect(o.x+o.w/2-6,o.y+2,12,3);
+    c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;for(let k=0;k<3;k++){c.beginPath();c.moveTo(o.x+9+k*(o.w-18)/2,o.y+12);c.lineTo(o.x+9+k*(o.w-18)/2,o.y+o.h-6);c.stroke();}};
+  bin(TRASH_F);bin(TRASH_H);plaque(TRASH_F.x+19,TRASH_F.y+TRASH_F.h+4,'垃圾桶');plaque(TRASH_H.x+18,TRASH_H.y-22,'垃圾桶');
   [[CHUTE,CHUTE.x+22,CHUTE.y+CHUTE.h+16],[SHELF,SHELF.x+24,SHELF.y-12],[CART,CART.x+28,CART.y-12]].forEach(([o,x,y])=>plaque(x,y-6,o.name));
   // floor zone titles
   c.save();c.globalAlpha=.13;c.fillStyle='#2a1a0d';c.font=`900 40px ${FONT}`;c.fillText('前堂',150,265);c.font=`700 16px ${FONT}`;c.fillText('FRONT OFFICE',254,264);c.restore();
@@ -424,7 +433,9 @@ function newGame(n){
   SPOTS.forEach(s=>s.g=null);
   G={t:ROUND,score:0,players:[],guests:[],parts:[],floats:[],mistakes:[],stats:{in:0,clean:0,bad:0},
      spawnIn:4,phase:'count',count:3.2,shake:0,ended:false,gid:0,n};
-  for(let i=0;i<n;i++)G.players.push({id:i,x:200+i*170,y:250,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,hintCD:0});
+  const mk=(i,role,x,y,bot)=>({id:i,role,bot,x,y,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,goal:null,goalKey:null,path:[],wait:0,rethink:0,stuck:0,lastD:1e9});
+  G.players.push(mk(0,'front',250,250,false),n===1?mk(1,'hk',900,MIDY,true):mk(1,'hk',380,250,false));G.ctrl=0;
+  document.getElementById('swap').classList.toggle('hide',n!==1);document.getElementById('touch').classList.toggle('duo',n!==1);
 }
 
 /* ---------- guests ---------- */
@@ -455,9 +466,10 @@ function leave(g,toElevator){
 /* ---------- feedback ---------- */
 const toastBox=document.getElementById('toasts');
 function toast(msg,kind='',who=null){
+  const bp=who!=null&&G&&G.players[who];if(bp&&bp.bot&&!kind.trim())return;
   while(toastBox.children.length>=3)toastBox.firstChild.remove();
   const d=document.createElement('div');d.className='toast '+kind;
-  d.innerHTML=(who!=null?`<em style="color:${PCOL[who]}">P${who+1}</em>`:'')+msg;
+  d.innerHTML=(who!=null?`<em style="color:${PCOL[who]}">${bp&&bp.bot?'NPC':(G&&G.n===1?'你':'P'+(who+1))}</em>`:'')+msg;
   toastBox.appendChild(d);setTimeout(()=>d.remove(),2800);
 }
 function floatText(x,y,t,col){G.floats.push({x,y:Math.max(30,y),t,col,life:1.2});}
@@ -476,7 +488,7 @@ function interactables(){
   MEALS.forEach((m,i)=>list.push({kind:'meal',meal:i,rect:{x:MEALRACK.x+6+i*42,y:MEALRACK.y,w:38,h:MEALRACK.h+4}}));
   SPOTS.forEach(s=>{if(s.g&&s.g.state!=='walking'&&s.g.state!=='leaving')list.push({kind:'guest',g:s.g,rect:{x:s.x-42,y:COUNTER.y-4,w:84,h:20}});});
   rooms.forEach(r=>list.push({kind:'bed',room:r,rect:r.bed}));
-  list.push({kind:'chute',rect:CHUTE},{kind:'shelf',rect:SHELF},{kind:'cart',rect:CART});
+  list.push({kind:'chute',rect:CHUTE},{kind:'shelf',rect:SHELF},{kind:'cart',rect:CART},{kind:'trash',rect:TRASH_F},{kind:'trash',rect:TRASH_H});
   return list;
 }
 function hintFor(p,it){
@@ -491,6 +503,7 @@ function hintFor(p,it){
     case'chute':return h&&h.kind==='dirty'?'放入污布草':'污衣槽';
     case'shelf':return h?'備品架':'取備品';
     case'cart':return h?'布草車':'取乾淨布草';
+    case'trash':return h?({card:'丟棄登記卡（客人可重新接待）',linen:'丟棄布草',dirty:'丟棄污布草',amenity:'丟棄備品'})[h.kind]:'垃圾桶';
   }
   return'';
 }
@@ -502,7 +515,7 @@ function interact(p){
   const h=p.hold;
   switch(it.kind){
     case'guest':{const g=it.g;
-      if(g.kind==='out'){if(h){toast('先放下手上的物品（Q／/）','',p.id);return;}
+      if(g.kind==='out'){if(h){toast('手上有東西，可以先丟進垃圾桶','',p.id);return;}
         startAct(p,0.9,'結帳',()=>{if(!g.spot)return;const r=g.room;r.state='VD';r.step=0;r.pendingOut=false;r.keyOut=false;
           addScore(40,g.x,g.y-40);G.stats.out=(G.stats.out||0)+1;g.mood=1;leave(g,false);sfx.good();burst(g.x,g.y-20,['#ffd75e','#fff']);
           toast(`${r.no} 已退房，房態變成 <b>VD</b>，要盡快執房`,'good',p.id);});return;}
@@ -532,6 +545,7 @@ function interact(p){
     case'chute':if(h&&h.kind==='dirty'){p.hold=null;addScore(10,CHUTE.x+22,CHUTE.y);sfx.drop();}else toast('污衣槽只收污布草','',p.id);return;
     case'shelf':if(!h){p.hold={kind:'amenity'};sfx.pick();}else toast('手上已有物品','',p.id);return;
     case'cart':if(!h){p.hold={kind:'linen'};sfx.pick();}else toast('手上已有物品','',p.id);return;
+    case'trash':if(!h){toast('手上沒有東西要丟','',p.id);return;}discard(p,it.rect);return;
   }
 }
 function orderSlip(p,r,h){
@@ -556,19 +570,24 @@ function finishCheckin(p,g,card){
   else{errs.forEach(e=>mistake(e[0],e[1],e[2],g.x,g.y-40,40));g.mood=-1;toast('<b>客人投訴：</b>'+errs.map(e=>e[1]).join('；'),'bad',p.id);}
   leave(g,true);
 }
-function drop(p){if(G.phase!=='play'||p.act||!p.hold)return;const h=p.hold;
-  if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(g){g.hasCard=false;g.cardBy=null;}if(h.room)h.room.keyOut=false;toast('登記卡已交回櫃枱，可以重新接待','',p.id);}
-  p.hold=null;sfx.drop();puff(p.x,p.y-30);}
+function discard(p,bin){const h=p.hold;
+  if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(g){g.hasCard=false;g.cardBy=null;}if(h.room)h.room.keyOut=false;toast('登記卡已丟棄，客人可以重新接待','',p.id);}
+  p.hold=null;sfx.drop();puff(bin.x+bin.w/2,bin.y+bin.h/2);}
+function swapRole(){if(!G||G.n!==1||G.phase==='end')return;const a=G.players[G.ctrl];a.bot=true;a.goal=null;a.goalKey=null;a.path=[];
+  G.ctrl^=1;const b=G.players[G.ctrl];b.bot=false;b.goal=null;b.path=[];b.vx=b.vy=0;
+  toast(`你現在負責：<b>${b.role==='front'?'前堂':'房務'}</b>，NPC 接手另一邊`,'good');sfx.pick();burst(b.x,b.y-20,['#fff',b.col],12);}
 
 /* ---------- input ---------- */
 const keys={};
-const BIND=[{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],act:['Space','KeyE'],drop:['KeyQ']},
-            {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],act:['Enter','NumpadEnter'],drop:['Slash','ShiftRight','Period']}];
-function bindFor(i){if(G&&G.n===1&&i===0)return{up:[...BIND[0].up,...BIND[1].up],down:[...BIND[0].down,...BIND[1].down],left:[...BIND[0].left,...BIND[1].left],right:[...BIND[0].right,...BIND[1].right],act:[...BIND[0].act,...BIND[1].act],drop:[...BIND[0].drop,...BIND[1].drop]};return BIND[i];}
+const BIND=[{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],act:['Space','KeyE']},
+            {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],act:['Enter','NumpadEnter']}];
+const SOLO={up:[...BIND[0].up,...BIND[1].up],down:[...BIND[0].down,...BIND[1].down],left:[...BIND[0].left,...BIND[1].left],right:[...BIND[0].right,...BIND[1].right],act:[...BIND[0].act,...BIND[1].act]};
+function bindFor(i){return G&&G.n===1?SOLO:BIND[i];}
 addEventListener('keydown',e=>{
-  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
   if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;
-  if(!G)return;G.players.forEach(p=>{const b=bindFor(p.id);if(b.act.includes(e.code))interact(p);if(b.drop.includes(e.code))drop(p);});
+  if(!G)return;if(e.code==='Tab'){swapRole();return;}
+  G.players.forEach(p=>{if(p.bot)return;const b=bindFor(p.id);if(b.act.includes(e.code))interact(p);});
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
@@ -581,8 +600,77 @@ function stickMove(e){const t=[...e.touches].find(t=>t.target===stick||stick.con
   if(m>max){dx*=max/m;dy*=max/m;}touch.x=dx/max;touch.y=dy/max;touch.on=true;const s=170/r.width;knob.style.transform=`translate(${dx*s}px,${dy*s}px)`;e.preventDefault();}
 stick.addEventListener('touchstart',stickMove,{passive:false});stick.addEventListener('touchmove',stickMove,{passive:false});
 stick.addEventListener('touchend',()=>{touch.x=touch.y=0;touch.on=false;knob.style.transform='';});
-document.getElementById('tAct').addEventListener('touchstart',e=>{e.preventDefault();G&&interact(G.players[0]);},{passive:false});
-document.getElementById('tDrop').addEventListener('touchstart',e=>{e.preventDefault();G&&drop(G.players[0]);},{passive:false});
+document.getElementById('tAct').addEventListener('touchstart',e=>{e.preventDefault();G&&interact(G.players[G.ctrl]);},{passive:false});
+document.getElementById('tSwap').addEventListener('touchstart',e=>{e.preventDefault();swapRole();},{passive:false});
+document.getElementById('swap').onclick=e=>{swapRole();e.target.blur();};
+
+/* ---------- NPC ---------- */
+function region(x,y){if(x<PART_X+8)return{k:'F'};if(y>CORR_Y0-6&&y<CORR_Y1+6)return{k:'C'};return{k:'R',c:clamp(Math.floor((x-HX0)/RW),0,2),top:y<CORR_Y0};}
+function route(x,y,tx,ty){
+  const a=region(x,y),b=region(tx,ty),pts=[];
+  const same=a.k===b.k&&(a.k!=='R'||(a.c===b.c&&a.top===b.top));
+  if(!same){
+    if(a.k==='R')pts.push({x:HX0+RW*a.c+RW/2,y:MIDY});
+    if(a.k==='F')pts.push({x:530,y:MIDY},{x:610,y:MIDY});
+    if(b.k==='F'){if(a.k!=='F')pts.push({x:610,y:MIDY},{x:530,y:MIDY});}
+    else if(b.k==='R')pts.push({x:HX0+RW*b.c+RW/2,y:MIDY});
+  }
+  pts.push({x:tx,y:ty});return pts;
+}
+function itPos(it){switch(it.kind){
+  case'guest':return{x:it.rect.x+it.rect.w/2,y:362};
+  case'key':case'meal':return{x:it.rect.x+it.rect.w/2,y:80};
+  case'bed':{const r=it.room;return r.top?{x:r.cx,y:r.bed.y+r.bed.h+20}:{x:r.cx,y:r.bed.y-20};}
+  case'chute':return{x:CHUTE.x+22,y:CHUTE.y+CHUTE.h+18};
+  case'shelf':return{x:SHELF.x+24,y:SHELF.y-18};
+  case'cart':return{x:CART.x-20,y:CART.y+30};
+  case'trash':return it.rect===TRASH_F?{x:TRASH_F.x+19,y:TRASH_F.y+TRASH_F.h+18}:{x:TRASH_H.x+18,y:TRASH_H.y-18};
+}}
+function botDecide(p){
+  const h=p.hold,all=interactables();
+  const dist=i=>{const q=itPos(i);return Math.hypot(q.x-p.x,q.y-p.y);};
+  const near=k=>all.filter(i=>i.kind===k).sort((a,b)=>dist(a)-dist(b))[0];
+  const trash=()=>({it:near('trash')});
+  if(p.role==='front'){
+    if(h&&h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid&&x.spot);if(!g)return trash();
+      if(!h.room){const r=rooms.find(r=>r.type===g.type&&r.state==='VC'&&!r.keyOut);if(!r)return{idle:{x:g.spot.x,y:340}};return{it:all.find(i=>i.kind==='key'&&i.room===r)};}
+      if(h.meal!==g.meal)return{it:all.find(i=>i.kind==='meal'&&i.meal===g.meal)};
+      return{it:all.find(i=>i.kind==='guest'&&i.g===g)};}
+    if(h)return trash();
+    const ws=all.filter(i=>i.kind==='guest'&&i.g.state==='waiting');
+    const outs=ws.filter(i=>i.g.kind==='out').sort((a,b)=>a.g.patience-b.g.patience);if(outs.length)return{it:outs[0]};
+    const ins=ws.filter(i=>i.g.kind==='in'&&!i.g.hasCard&&rooms.some(r=>r.type===i.g.type&&r.state==='VC'&&!r.keyOut)).sort((a,b)=>a.g.patience-b.g.patience);if(ins.length)return{it:ins[0]};
+    return{idle:{x:290,y:330}};
+  }
+  if(h&&h.kind==='dirty')return{it:near('chute')};
+  const vd=rooms.filter(r=>r.state==='VD').sort((a,b)=>b.step-a.step||Math.abs(a.cx-p.x)-Math.abs(b.cx-p.x));
+  if(!vd.length)return h?trash():{idle:{x:930,y:MIDY}};
+  const r=vd[0],need=[null,'linen','amenity'][r.step],bed=all.find(i=>i.kind==='bed'&&i.room===r);
+  if(r.step===0)return h?trash():{it:bed};
+  if(h&&h.kind===need)return{it:bed};
+  if(h)return trash();
+  return{it:near(need==='linen'?'cart':'shelf')};
+}
+function botUpdate(p,dt){
+  const Z={mx:0,my:0};
+  if(p.act)return Z;
+  if(p.wait>0){p.wait-=dt;return Z;}
+  p.rethink-=dt;
+  if(!p.goal||p.rethink<=0){
+    const d=botDecide(p);p.rethink=.5;
+    const it=d.it,key=it?[it.kind,it.room&&it.room.no,it.g&&it.g.id,it.meal,it.rect.x].join('|'):'idle'+d.idle.x;
+    p.goal=d;
+    if(key!==p.goalKey){p.goalKey=key;const q=it?itPos(it):d.idle;p.path=route(p.x,p.y,q.x,q.y);p.stuck=0;p.lastD=1e9;}
+  }
+  const d=p.goal;
+  if(d.it&&p.path.length<=1&&rectDist(p.x,p.y,d.it.rect)<26){
+    p.target=d.it;interact(p);p.goal=null;p.goalKey=null;p.wait=rand(.25,.5);return Z;}
+  if(!p.path.length){if(d.it)p.goalKey=null;return Z;}
+  const t=p.path[0],dx=t.x-p.x,dy=t.y-p.y,ds=Math.hypot(dx,dy);
+  if(ds<9){p.path.shift();p.stuck=0;p.lastD=1e9;return Z;}
+  if(ds<p.lastD-.5){p.lastD=ds;p.stuck=0;}else{p.stuck+=dt;if(p.stuck>1){p.path.shift();p.stuck=0;p.lastD=1e9;}}
+  return{mx:dx/ds,my:dy/ds};
+}
 
 /* ---------- physics ---------- */
 const PR=15;
@@ -595,13 +683,14 @@ function collide(p){
 function updatePlayers(dt){
   const list=interactables();
   G.players.forEach(p=>{
-    const b=bindFor(p.id);let mx=0,my=0;
-    const down=a=>a.some(k=>keys[k]);
+    let mx=0,my=0;
+    if(p.bot){if(G.phase==='play'){const v=botUpdate(p,dt);mx=v.mx;my=v.my;}}
+    else{const b=bindFor(p.id);const down=a=>a.some(k=>keys[k]);
     if(down(b.left))mx--;if(down(b.right))mx++;if(down(b.up))my--;if(down(b.down))my++;
-    if(p.id===0&&touch.on){mx=touch.x;my=touch.y;}
+    if(p.id===G.ctrl&&touch.on){mx=touch.x;my=touch.y;}}
     const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m;}
     if(p.act||G.phase!=='play'){mx=my=0;}
-    const sp=210;p.vx+= (mx*sp-p.vx)*Math.min(1,dt*14);p.vy+=(my*sp-p.vy)*Math.min(1,dt*14);
+    const sp=p.bot?180:210;p.vx+= (mx*sp-p.vx)*Math.min(1,dt*14);p.vy+=(my*sp-p.vy)*Math.min(1,dt*14);
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(Math.hypot(mx,my)>.2){p.face={x:mx,y:my};p.walk+=dt*12;}else p.walk*=.8;
     collide(p);
@@ -610,7 +699,7 @@ function updatePlayers(dt){
     list.forEach(it=>{const d=rectDist(p.x,p.y,it.rect);if(d>32)return;
       const cx=it.rect.x+it.rect.w/2,cy=it.rect.y+it.rect.h/2;const fx=cx-p.x,fy=cy-p.y,fl=Math.hypot(fx,fy)||1;
       const score=d-((fx*p.face.x+fy*p.face.y)/fl)*8;if(score<bd){bd=score;best=it;}});
-    p.target=best;
+    if(!p.bot)p.target=best;
     if(p.act){p.act.t+=dt;if(Math.random()<dt*8)sfx.work();if(p.act.t>=p.act.dur){const f=p.act.done;p.act=null;f();}}
   });
   // player-player separation
@@ -768,7 +857,7 @@ function drawGuest(g){
   }
 }
 function drawHighlight(p){
-  const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
+  if(p.bot)return;const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
   c.save();c.strokeStyle=p.col;c.lineWidth=3;c.globalAlpha=.65+Math.sin(t*6)*.25;c.strokeRect(r.x-3,r.y-3,r.w+6,r.h+6);c.restore();
   const label=hintFor(p,it);if(!label)return;
   c.font=`700 12px ${FONT}`;const w=c.measureText(label).width+16;
@@ -780,7 +869,10 @@ function drawPlayer(p){
   drawPerson(p.x,p.y,{walk:p.walk,face:p.face,skin:'#f4c8a0',cloth:p.col,hair:['#2a1c14','#111','#4a3020','#2a1c14'][p.id],staff:true});
   const c=ctx;
   // name tag
-  c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillStyle=p.col;c.fillRect(p.x-12,p.y-50,24,14);c.fillStyle='#fff';c.fillText('P'+(p.id+1),p.x,p.y-39.5);c.textAlign='left';
+  const tag=G.n===1?(p.bot?'NPC':'你')+'·'+(p.role==='front'?'前堂':'房務'):'P'+(p.id+1);
+  c.font=`900 11px ${FONT}`;c.textAlign='center';const tw=c.measureText(tag).width+10;c.fillStyle=p.bot?'#5b6577':p.col;c.fillRect(p.x-tw/2,p.y-50,tw,14);c.fillStyle='#fff';c.fillText(tag,p.x,p.y-39.5);
+  if(G.n===1&&!p.bot){const bo=Math.sin(performance.now()/180)*2;c.fillStyle=p.col;c.beginPath();c.moveTo(p.x-6,p.y-56+bo);c.lineTo(p.x+6,p.y-56+bo);c.lineTo(p.x,p.y-50+bo);c.fill();}
+  c.textAlign='left';
   if(p.hold)drawItem(p.hold,p.x,p.y-66);
   if(p.act){const k=p.act.t/p.act.dur;c.fillStyle='rgba(12,20,33,.9)';c.fillRect(p.x-26,p.y-72,52,16);c.fillStyle='#2fbf71';c.fillRect(p.x-24,p.y-70,48*k,12);
     c.font=`700 10px ${FONT}`;c.fillStyle='#fff';c.textAlign='center';c.fillText(p.act.label,p.x,p.y-60.5);c.textAlign='left';}
