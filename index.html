@@ -37,7 +37,7 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .board{flex:1;display:flex;flex-direction:column;gap:5px;padding-left:16px;border-left:1px solid var(--line)}
 .board small{font-size:11px;color:#8fa3c0;letter-spacing:2px}
 .chips{display:flex;gap:5px}
-.chip{flex:1;min-width:0;height:36px;background:#1d2a40;border-top:3px solid #555;display:flex;flex-direction:column;justify-content:center;padding:0 7px;line-height:1.15}
+.chip{flex:1;min-width:0;max-width:200px;height:36px;background:#1d2a40;border-top:3px solid #555;display:flex;flex-direction:column;justify-content:center;padding:0 7px;line-height:1.15}
 .chip b{font-size:13px;font-weight:700}
 .chip span{font-size:11px;color:#b9c6da;white-space:nowrap;overflow:hidden}
 .chip.tok{border-color:#2fbf71}.chip.tbusy{border-color:#3b82f6}.chip.tneed{border-color:var(--red)}
@@ -62,10 +62,10 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .overlay{position:absolute;inset:0;background:rgba(7,12,20,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10}
 .overlay.hide,.hide-el{display:none!important}
 .panel{width:1040px;background:var(--paper);color:#1a2333;display:grid;grid-template-columns:1.05fr 1fr;box-shadow:0 30px 90px rgba(0,0,0,.5)}
-.panel .l{padding:44px 44px 40px;background:var(--ink2);color:#fff;position:relative;overflow:hidden}
+.panel .l{padding:34px 44px 32px;background:var(--ink2);color:#fff;position:relative;overflow:hidden}
 .panel .r{padding:38px 40px}
 .kicker{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:700}
-.title{font-size:58px;font-weight:900;line-height:1.05;margin:10px 0 6px}
+.title{font-size:54px;font-weight:900;line-height:1.05;margin:8px 0 4px}
 .title span{color:var(--gold)}
 .sub{font-size:24px;font-weight:700;color:#cfe0f5;letter-spacing:2px}
 .desc{font-size:15px;line-height:1.75;color:#b9c8dc;margin:22px 0 26px}
@@ -74,7 +74,8 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .hintsel small{display:block;font-size:12px;letter-spacing:3px;color:#9fb1ca;margin-bottom:8px;font-weight:700}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.hintsel{margin:-2px 0 16px}
+.hintsel{margin:14px 0 0}
+.hintsel+.btns{margin-top:18px}
 .seg button{font-family:var(--font);text-align:left;background:rgba(255,255,255,.05);border:2px solid #34435e;color:#fff;padding:9px 11px;cursor:pointer;font-size:16px;font-weight:900;transition:border-color .15s,background .15s}
 .seg button i{display:block;font-style:normal;font-size:11px;font-weight:500;color:#9fb1ca;line-height:1.45;margin-top:3px}
 .seg button:hover{border-color:#5a6f93}
@@ -187,10 +188,11 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="kicker">HKDSE 旅遊與款待 · 合作遊戲</div>
         <div class="title">真‧旅款<span>王</span></div>
         <div class="sub" id="subTitle">酒店大混亂 · 前堂＋房務</div>
-        <p class="desc" style="margin:12px 0 14px" id="lvDesc"></p>
-        <div class="hintsel"><small>關卡（可自由選擇）</small><div class="seg seg2" id="lvSeg">
+                <div class="hintsel"><small>關卡（可自由選擇）</small><div class="seg seg2" id="lvSeg">
           <button data-l="1">第一關 · 酒店<i>前堂＋房務：房型、膳食計劃、房態、執房次序</i></button>
           <button data-l="2">第二關 · 餐廳<i>F&amp;B：帶位、落單、特別飲食要求、上菜、收枱擺枱</i></button>
+          <button data-l="3">第三關 · 禮賓部<i>行李掛牌送房、寄存及取回、禮賓查詢、失物登記</i></button>
+          <button data-l="4">第四關 · 宴會 MICE<i>按活動單佈置：劇院式、課室式、宴會式、U 形、會議室式</i></button>
         </div></div>
         <div class="hintsel"><small>提示程度</small><div class="seg" id="hintSeg">
           <button data-h="easy">新手<i>卡片直接寫出答案提示，閃出要去的位置</i></button>
@@ -215,6 +217,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         </div>
         <p style="font-size:13px;line-height:1.7;color:#3d4a5f;margin:-10px 0 18px">1 人模式：你負責一個崗位，NPC 隊友負責另一個，隨時按 <kbd>Tab</kbd> 切換角色。</p>
         <h3>工作流程</h3>
+        <p id="lvDesc" style="font-size:14px;line-height:1.7;color:#3d4a5f;margin:-4px 0 14px"></p>
         <div class="flow" id="flow">
           <div><b>① 接待</b>在櫃枱接待客人，取得登記卡，看清楚客人需要甚麼房型和膳食。</div>
           <div><b>② 配房</b><span>到房卡架取房卡。只可以分配 <strong>VC（空房已清潔）</strong> 的房間。</span></div>
@@ -978,6 +981,14 @@ function drawItem(it,x,y){
   else if(it.kind==='bill'){c.fillStyle='#3a2a1c';rr(c,-13,-9,26,18,3);c.fill();c.fillStyle='#fff';c.fillRect(-6,-12,12,16);c.fillStyle='#c5ccd6';c.fillRect(-4,-8,8,1.5);c.fillRect(-4,-4,8,1.5);}
   else if(it.kind==='plates'){for(let k=0;k<3;k++){c.fillStyle=k%2?'#efe9df':'#fff';c.beginPath();c.ellipse(0,4-k*4,13,5,0,0,7);c.fill();}c.fillStyle='#b9894f';c.beginPath();c.arc(3,-5,2.5,0,7);c.fill();}
   else if(it.kind==='cutlery'){c.fillStyle='#fff';c.fillRect(-10,-10,20,20);c.fillStyle='#a9b0ba';c.save();c.rotate(.5);c.fillRect(-1.5,-11,3,22);c.restore();c.save();c.rotate(-.5);c.fillRect(-1.5,-11,3,22);c.restore();}
+  else if(it.kind==='bag'){const b=bagOf(it);if(b)drawBag(b,0,0,1.15);}
+  else if(it.kind==='tag'){c.fillStyle='#e8b949';c.fillRect(-10,-7,20,14);c.fillStyle='#fff';c.beginPath();c.arc(-6,0,2,0,7);c.fill();c.fillStyle='#1a2333';c.fillRect(-2,-2,9,1.5);c.fillRect(-2,2,7,1.5);}
+  else if(it.kind==='svc'){const sv=SVC[it.svc];c.fillStyle='#fff';c.fillRect(-15,-11,30,22);c.fillStyle=sv.col;c.fillRect(-15,-11,30,6);c.fillStyle='#1a2333';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(sv.zh,0,7);c.textAlign='left';}
+  else if(it.kind==='lost'){const [nm,col]=LOSTT[it.type];c.fillStyle=col;rr(c,-9,-7,18,14,3);c.fill();c.fillStyle='#fff3b0';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(nm,0,20);c.textAlign='left';}
+  else if(it.kind==='furn'){if(it.f==='chair'){c.fillStyle='#b8862e';for(let k=0;k<3;k++)c.fillRect(-10+k*2,-10+k*5,18,6);}else if(it.f==='long'){c.fillStyle='#fbf8f2';c.fillRect(-18,-5,36,10);c.strokeStyle='#c9bfae';c.strokeRect(-18,-5,36,10);}
+    else{c.fillStyle='#fbf8f2';c.beginPath();c.ellipse(0,0,15,10,0,0,7);c.fill();c.strokeStyle='#c9bfae';c.stroke();}c.fillStyle='#1a2333';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(ST4[it.f].zh,0,18);c.textAlign='left';}
+  else if(it.kind==='av'){c.fillStyle='#1d2027';c.fillRect(-11,-9,22,18);c.fillStyle='#4fd1c5';c.fillRect(-7,-5,14,8);c.fillStyle='#1a2333';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(AV4[it.a].zh,0,19);c.textAlign='left';}
+  else if(it.kind==='coffee'){c.fillStyle='#c8ced8';c.fillRect(-12,-8,24,16);c.fillStyle='#8a6446';c.beginPath();c.arc(6,-1,4,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-9,-5,8,8);}
   else if(it.kind==='party'){c.fillStyle='#21a196';c.fillRect(-16,-10,32,20);c.fillStyle='#fff';c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillText(`${it.size}位`,0,4);c.textAlign='left';
     if(it.diet){c.fillStyle='#e5484d';c.beginPath();c.arc(14,-9,5,0,7);c.fill();c.fillStyle='#fff';c.font=`900 8px ${FONT}`;c.fillText('!',12.5,-6);}}
   c.restore();
@@ -1477,6 +1488,467 @@ function apply2(s){
 }
 function smooth2(dt){const k=Math.min(1,dt*12);parties.forEach(pt=>{if(pt.tx!=null&&pt.state!=='seated'){const mv=Math.hypot(pt.tx-pt.x,pt.ty-pt.y)>1;pt.x+=(pt.tx-pt.x)*k;pt.y+=(pt.ty-pt.y)*k;if(mv)pt.walk+=dt*10;}});}
 
+/* ======================= LEVEL 3 : CONCIERGE & BELL SERVICE ======================= */
+const STORE={x:WALL,y:WALL,w:274,h:220};               // luggage storage room (walls drawn, interior walkable)
+const SHELF3=[{x:WALL,y:46,w:40,h:46},{x:WALL,y:104,w:40,h:46},{x:WALL,y:162,w:40,h:46},{x:84,y:WALL,w:50,h:38},{x:146,y:WALL,w:50,h:38},{x:208,y:WALL,w:50,h:38}];
+const CLAIMS=['A1','A2','A3','A4','A5','A6'];
+const DESK3={x:252,y:276,w:38,h:196};
+const SRV=[0,1,2,3].map(i=>({x:WALL,y:282+i*42,w:36,h:38}));
+const LF3={x:WALL,y:452,w:42,h:56,name:'失物登記'};
+const TAGS3={x:330,y:470,w:40,h:40,name:'行李牌'};
+const TR3A={x:206,y:256,w:36,h:36},TR3B={x:1206,y:470,w:36,h:36};
+const DOORS3=[['2101',400],['2102',540],['2103',680],['2104',820],['2105',960],['2106',1100]].map(([no,x])=>({no,x,rect:{x:x-28,y:WALL,w:56,h:22}}));
+const ELEV={x0:620,x1:760};
+const TAXI=[{x:500},{x:740},{x:980}];
+const DSPOT=[{x:330,y:320},{x:330,y:420}];
+const SVC=[{zh:'交通安排',sub:'的士／酒店轎車',col:'#3b82f6',desc:['要趕去機場搭飛機','想叫的士去會展中心','需要酒店轎車接送重要客戶']},
+  {zh:'餐廳訂座',sub:'代訂餐廳',col:'#e5484d',desc:['今晚想食米芝蓮中菜','想訂一間海景餐廳慶祝生日','想預約明早的點心餐廳']},
+  {zh:'旅遊行程',sub:'旅行團／門票',col:'#2fbf71',desc:['想參加大嶼山一日遊','想買主題樂園門票','想訂維港夜遊船']},
+  {zh:'本地資訊',sub:'地圖／景點／路線',col:'#e8b949',desc:['想知道附近有甚麼景點','請問怎樣去天星碼頭','想要一份港鐵路線圖']}];
+const LOSTT=[['手機','#2a2f3a'],['雨傘','#3b82f6'],['銀包','#7a3a22'],['眼鏡','#8b6cf0']];
+const SOLIDS3=(()=>{const a=[];const A=r=>a.push({x:r.x,y:r.y,w:r.w,h:r.h});
+  A({x:0,y:0,w:W,h:WALL});A({x:0,y:H-WALL,w:W,h:WALL});A({x:0,y:0,w:WALL,h:H});A({x:W-WALL,y:0,w:WALL,h:H});
+  A({x:290,y:0,w:14,h:250});A({x:WALL,y:236,w:150,h:14});A({x:236,y:236,w:54,h:14});      // storage walls (door gap x166-236)
+  A({x:304,y:150,w:ELEV.x0-304,h:14});A({x:ELEV.x1,y:150,w:W-WALL-ELEV.x1,h:14});           // guest floor wall with lift gap
+  A(DESK3);SRV.forEach(A);A(LF3);A(TAGS3);A(TR3A);A(TR3B);SHELF3.forEach(A);DOORS3.forEach(d=>A(d.rect));return a;})();
+let bags3=[],desk3=[],lost3=[],taxis3=[],walk3=[],pend3=[];
+function reset3(){GRID=null;buildGrid();bags3=[];desk3=[];lost3=[];walk3=[];pend3=[];taxis3=TAXI.map(()=>null);DSPOT.forEach(s=>s.g=null);
+  G.bid=0;G.gid3=0;G.spA=3;G.spD=12;G.spQ=7;G.spL=20;
+  // a starting departure bag so both roles have work
+  addDepart(DOORS3[3]);}
+function bagPat(b,base){b.maxP=base*dif().pa;b.patience=b.maxP;}
+function addDepart(d){const b={id:++G.bid,kind:'depart',room:d.no,tagged:true,state:'door',x:d.x,y:WALL+40,claim:null,slot:null,holder:null,patience:1,maxP:1,col:pick(['#3b4a6b','#7a1f2b','#2c6e6a','#5b6ee1'])};bagPat(b,50);bags3.push(b);sfx.bell();return b;}
+function spawnArrival(){const i=taxis3.findIndex(t=>!t);if(i<0)return false;
+  const busy=new Set(bags3.filter(b=>b.kind==='arrive').map(b=>b.room));const free=DOORS3.filter(d=>!busy.has(d.no));if(!free.length)return false;
+  const room=pick(free).no,n=Math.random()<.45?2:1,tx=TAXI[i].x;taxis3[i]={x:W+120,tx,state:'in',t:0,room,n,col:pick(['#e5484d','#e8b949','#2fbf71'])};return true;}
+function taxiArrived(i){const t=taxis3[i];
+  for(let k=0;k<t.n;k++){const b={id:++G.bid,kind:'arrive',room:t.room,tagged:false,state:'curb',x:t.tx-18+k*36,y:500,claim:null,slot:null,holder:null,patience:1,maxP:1,col:pick(['#3b4a6b','#7a1f2b','#2c6e6a','#5b6ee1','#c9566f'])};bagPat(b,55);bags3.push(b);}
+  walk3.push({x:t.tx,y:520,path:[{x:t.tx,y:300},{x:690,y:200},{x:690,y:120}],skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR),walk:0,label:`往前台登記 · ${t.room}`});
+  sfx.bell();t.state='wait';t.t=1.2;}
+function spawnDesk(kind,extra){const s=DSPOT.find(s=>!s.g);if(!s)return false;
+  const g={id:++G.gid3,kind,spot:DSPOT.indexOf(s),x:700,y:180,path:[{x:690,y:250},{x:s.x+40,y:s.y},{x:s.x,y:s.y}],state:'walking',skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR),walk:0,patience:1,maxP:1,mood:0,...extra};
+  g.maxP=(kind==='ask'?40:45)*dif().pa;g.patience=g.maxP;s.g=g;desk3.push(g);sfx.bell();return true;}
+function deskLeave(g,mood){DSPOT[g.spot].g=null;g.state='leaving';g.mood=mood;g.path=[{x:g.x+40,y:g.y},{x:690,y:250},{x:690,y:120}];}
+const shelfFree=()=>SHELF3.findIndex((s,i)=>!bags3.some(b=>b.state==='shelf'&&b.slot===i));
+function update3(dt){
+  const mv=(o,sp)=>{if(!o.path.length)return true;const t=o.path[0],dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d<3){o.path.shift();return!o.path.length;}o.x+=dx/d*sp*dt;o.y+=dy/d*sp*dt;o.walk+=dt*10;return false;};
+  walk3.forEach(w=>{if(mv(w,120))w.done=true;});walk3=walk3.filter(w=>!w.done);
+  desk3.forEach(g=>{if(g.state==='walking'||g.state==='leaving'){if(mv(g,115)){if(g.state==='walking')g.state='waiting';else g.done=true;}}});
+  desk3=desk3.filter(g=>!g.done);
+  taxis3.forEach((t,i)=>{if(!t)return;
+    if(t.state==='in'){t.x+=(t.tx-t.x)*Math.min(1,dt*3);if(Math.abs(t.x-t.tx)<2){t.x=t.tx;taxiArrived(i);}}
+    else if(t.state==='wait'){t.t-=dt;if(t.t<=0)t.state='out';}
+    else if(t.state==='out'){t.x-=dt*420;if(t.x<-160)taxis3[i]=null;}});
+  bags3.forEach(b=>{if(b.state==='held'){const h=G.players[b.holder];if(h){b.x=h.x;b.y=h.y;}}});
+  if(G.phase!=='play')return;
+  bags3.forEach(b=>{const active=(b.kind==='arrive'&&(b.state==='curb'||b.state==='held'))||(b.kind==='depart'&&(b.state==='door'||(b.state==='held'&&!b.claim)));
+    if(!active)return;b.patience-=dt*(b.state==='held'?.5:1);
+    if(b.patience<=0){if(b.state==='held'){const h=G.players[b.holder];if(h&&h.hold&&h.hold.bid===b.id)h.hold=null;}
+      if(b.kind==='arrive')mistake('slow_bag',`${b.room} 的行李久久未送上房`,'客人辦好入住後，行李生要盡快把已掛牌的行李送到客房。多件行李同時到達時要分工。',b.x,b.y-30,30);
+      else mistake('slow_depart',`${b.room} 寄存行李久久未有人收`,'客人退房時要求寄存行李，行李生要盡快到房間收取，送到行李寄存室。',b.x,b.y+20,30);
+      b.state='done';toast('客人等行李太久，投訴了！','bad');}});
+  bags3=bags3.filter(b=>b.state!=='done');
+  desk3.forEach(g=>{if(g.state!=='waiting')return;g.patience-=dt;if(g.patience<=0){
+    if(g.kind==='ask')mistake('slow_ask','禮賓部查詢等太久','禮賓部要主動招呼客人，盡快回應交通、訂座、旅遊和本地資訊等查詢。',g.x,g.y-30,30);
+    else{mistake('slow_collect',`取回寄存行李（${g.claim}）等太久`,'客人憑寄存收據取回行李時，要盡快從寄存室取出正確的行李。',g.x,g.y-30,30);bags3=bags3.filter(b=>b.id!==g.bid);}
+    toast('禮賓部的客人等太久，離開了！','bad');deskLeave(g,-1);}});
+  lost3.forEach(l=>{l.life-=dt;});lost3=lost3.filter(l=>l.life>0||l.held);
+  pend3.forEach(q=>{q.t-=dt;if(q.t<=0&&!q.done){const b=bags3.find(b=>b.id===q.bid);if(!b){q.done=true;return;}if(spawnDesk('collect',{claim:b.claim,bid:b.id}))q.done=true;else q.t=2;}});pend3=pend3.filter(q=>!q.done);
+}
+function tick3(dt){const prog=1-G.t/ROUND,sp=dif().sp;
+  G.spA-=dt;if(G.spA<=0)G.spA=spawnArrival()?(rand(15,21)-prog*4)*sp:2;
+  G.spD-=dt;if(G.spD<=0){const busy=new Set(bags3.filter(b=>b.state==='door').map(b=>b.room)),f=DOORS3.filter(d=>!busy.has(d.no));if(f.length&&shelfFree()>=0){addDepart(pick(f));G.spD=rand(24,32)*sp;}else G.spD=3;}
+  G.spQ-=dt;if(G.spQ<=0){const s=Math.floor(Math.random()*4);G.spQ=spawnDesk('ask',{svc:s,desc:pick(SVC[s].desc)})?rand(16,22)*sp:3;}
+  G.spL-=dt;if(G.spL<=0){const t=Math.floor(Math.random()*4);lost3.push({id:++G.bid,type:t,x:rand(420,1150),y:rand(220,440),life:45,held:false});G.spL=rand(35,48);}
+}
+function items3(){const L3=[];
+  L3.push({kind:'tags',rect:TAGS3},{kind:'lf',rect:LF3},{kind:'trash',rect:TR3A},{kind:'trash',rect:TR3B});
+  SRV.forEach((r,i)=>L3.push({kind:'svc',slot:i,rect:r}));
+  SHELF3.forEach((r,i)=>L3.push({kind:'shelf',slot:i,rect:r}));
+  DOORS3.forEach(d=>L3.push({kind:'door',door:d,rect:{x:d.rect.x,y:d.rect.y,w:d.rect.w,h:d.rect.h+30}}));
+  bags3.forEach(b=>{if(b.state==='curb')L3.push({kind:'bag',bag:b,rect:{x:b.x-14,y:b.y-16,w:28,h:30}});});
+  desk3.forEach(g=>{if(g.state==='waiting')L3.push({kind:'dguest',g,rect:{x:DESK3.x,y:g.y-28,w:DESK3.w+40,h:56}});});
+  lost3.forEach(l=>{if(!l.held)L3.push({kind:'lost',lost:l,rect:{x:l.x-12,y:l.y-10,w:24,h:20}});});
+  return L3;}
+const bagOf=h=>h&&h.kind==='bag'?bags3.find(b=>b.id===h.bid):null;
+function hint3(p,it){const h=p.hold,b=bagOf(h);
+  switch(it.kind){
+    case'tags':return h?'行李牌':'取行李牌';
+    case'bag':return it.bag.tagged?(h?'手上已有物品':`拿起行李（${it.bag.room}）`):(h&&h.kind==='tag'?`掛上行李牌（${it.bag.room}）`:'要先掛行李牌');
+    case'door':{const d=it.door,db=bags3.find(x=>x.state==='door'&&x.room===d.no);if(b&&b.kind==='arrive')return`送到 ${d.no}`;if(db&&!h)return`收取 ${d.no} 寄存行李`;return d.no;}
+    case'shelf':{const sb=bags3.find(x=>x.state==='shelf'&&x.slot===it.slot);if(b&&b.kind==='depart'&&!b.claim)return sb?'這格已有行李':`放入寄存架 ${CLAIMS[it.slot]}`;return sb?(h?`寄存行李 ${CLAIMS[it.slot]}`:`取出寄存行李 ${CLAIMS[it.slot]}`):`寄存架 ${CLAIMS[it.slot]}（空）`;}
+    case'svc':return h?SVC[it.slot].zh:`取「${SVC[it.slot].zh}」服務卡`;
+    case'dguest':{const g=it.g;if(g.kind==='ask')return h&&h.kind==='svc'?'提供服務':'客人查詢';return b&&b.claim?`交還行李（${b.claim}）`:`取回寄存行李 ${g.claim}`;}
+    case'lost':return h?'手上已有物品':`拾起失物（${LOSTT[it.lost.type][0]}）`;
+    case'lf':return h&&h.kind==='lost'?'登記失物':'失物登記';
+    case'trash':return h?(h.kind==='bag'?'客人行李不可以丟掉！':h.kind==='lost'?'失物要登記，不可以丟掉':'丟棄'):'垃圾桶';
+  }return'';}
+function interact3(p){
+  if(G.phase!=='play'||p.act)return;const it=p.target;if(!it){if(p.hold)toast('附近沒有可以互動的東西','',p.id);return;}const h=p.hold,b=bagOf(h);
+  switch(it.kind){
+    case'tags':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'tag'};sfx.pick();return;
+    case'bag':{const B=it.bag;
+      if(!B.tagged){if(h&&h.kind==='tag'){startAct(p,.6,'掛牌',()=>{B.tagged=true;p.hold=null;addScore(5,B.x,B.y-24,p.id);credit(p.id,'tag');sfx.pick();});}
+        else toast('行李要先掛上行李牌（寫上房號），才可以搬運','',p.id);return;}
+      if(h){toast('手上已有物品','',p.id);return;}B.state='held';B.holder=p.id;p.hold={kind:'bag',bid:B.id};sfx.pick();toast(`行李：送到 ${B.room}`,'',p.id);return;}
+    case'door':{const d=it.door;
+      if(b&&b.kind==='arrive'){if(b.room!==d.no){mistake('wrongroom',`把 ${b.room} 的行李送到 ${d.no}`,'送行李前要核對行李牌上的房號，送錯房會令客人遺失行李，也涉及私隱和保安問題。',d.x,70,30,p.id);toast(`送錯房！這是 ${b.room} 的行李`,'bad',p.id);return;}
+        const bonus=Math.round(25*b.patience/b.maxP);p.hold=null;b.state='done';bags3=bags3.filter(x=>x!==b);addScore(40+bonus,d.x,70,p.id);credit(p.id,'deliver');G.stats.deliver++;sfx.good();burst(d.x,60,['#ffd75e','#fff'],16);return;}
+      const db=bags3.find(x=>x.state==='door'&&x.room===d.no);
+      if(db){if(h){toast('手上已有物品','',p.id);return;}db.state='held';db.holder=p.id;p.hold={kind:'bag',bid:db.id};sfx.pick();toast(`${d.no} 寄存行李：送到行李寄存室`,'',p.id);return;}
+      toast(`${d.no}：沒有需要處理的行李`,'',p.id);return;}
+    case'shelf':{const sb=bags3.find(x=>x.state==='shelf'&&x.slot===it.slot);
+      if(b&&b.kind==='depart'&&!b.claim){if(sb){toast('這格已有行李，放另一格','',p.id);return;}
+        b.state='shelf';b.slot=it.slot;b.claim=CLAIMS[it.slot];b.holder=null;b.x=it.rect.x+it.rect.w/2;b.y=it.rect.y+it.rect.h/2;p.hold=null;
+        addScore(20,b.x+30,b.y,p.id);credit(p.id,'store');G.stats.store++;sfx.drop();pend3.push({bid:b.id,t:rand(18,30)});toast(`已寄存，收據號碼 <b>${b.claim}</b>`,'good',p.id);return;}
+      if(sb){if(h){toast('手上已有物品','',p.id);return;}sb.state='held';sb.holder=p.id;p.hold={kind:'bag',bid:sb.id};sfx.pick();return;}
+      if(b&&b.claim){b.state='shelf';b.slot=it.slot;b.claim=CLAIMS[it.slot];b.holder=null;b.x=it.rect.x+it.rect.w/2;b.y=it.rect.y+it.rect.h/2;p.hold=null;sfx.drop();
+        const q=desk3.find(g=>g.kind==='collect'&&g.bid===b.id);if(q)q.claim=b.claim;return;}
+      toast('寄存架是空的','',p.id);return;}
+    case'svc':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'svc',svc:it.slot};sfx.pick();return;
+    case'dguest':{const g=it.g;
+      if(g.kind==='ask'){if(!h||h.kind!=='svc'){toast('先了解客人需要，再到服務架取合適的服務卡','',p.id);return;}
+        p.hold=null;const ok=h.svc===g.svc;
+        if(ok){const bonus=Math.round(25*g.patience/g.maxP);addScore(40+bonus,g.x,g.y-40,p.id);credit(p.id,'svc');G.stats.ask++;sfx.good();burst(g.x,g.y-20,['#ffd75e','#fff'],16);deskLeave(g,1);}
+        else{mistake('svc_'+g.svc,`客人「${g.desc}」，你提供了「${SVC[h.svc].zh}」`,`這應該是「${SVC[g.svc].zh}」。禮賓部（Concierge）負責安排交通、代訂餐廳、預訂旅遊行程及門票、提供本地資訊和路線指引，以及處理行李。`,g.x,g.y-40,30,p.id);
+          toast(`<b>客人不滿：</b>他需要的是「${SVC[g.svc].zh}」`,'bad',p.id);deskLeave(g,-1);}return;}
+      if(!b||!b.claim){toast(`客人收據號碼 ${g.claim}：到寄存室取出這件行李`,'',p.id);return;}
+      if(b.id!==g.bid){mistake('wrongbag',`客人收據 ${g.claim}，你拿了 ${b.claim} 的行李`,'取回寄存行李時，必須核對寄存收據號碼和行李牌，才可交還行李，以免交錯給其他人。',g.x,g.y-40,40,p.id);toast(`交錯行李！客人的收據是 ${g.claim}`,'bad',p.id);return;}
+      p.hold=null;bags3=bags3.filter(x=>x!==b);const bonus=Math.round(25*g.patience/g.maxP);addScore(40+bonus,g.x,g.y-40,p.id);credit(p.id,'return');G.stats.ret++;sfx.good();burst(g.x,g.y-20,['#ffd75e','#fff'],16);deskLeave(g,1);return;}
+    case'lost':{if(h){toast('手上已有物品','',p.id);return;}const l=it.lost;l.held=true;p.hold={kind:'lost',lid:l.id,type:l.type};sfx.pick();toast(`拾到失物：${LOSTT[l.type][0]}，拿去失物登記處`,'',p.id);return;}
+    case'lf':if(h&&h.kind==='lost'){lost3=lost3.filter(l=>l.id!==h.lid);p.hold=null;addScore(25,LF3.x+40,LF3.y,p.id);credit(p.id,'lost');G.stats.lost++;sfx.good();toast('失物已登記及妥善保管','good',p.id);}
+      else toast('失物登記處：拾到失物要在這裏登記','',p.id);return;
+    case'trash':if(!h){toast('手上沒有東西要丟','',p.id);return;}
+      if(h.kind==='bag'){mistake('bagbin','把客人行李丟進垃圾桶','客人的行李必須妥善處理：掛牌、送房或寄存，絕不可以丟棄。',it.rect.x,it.rect.y,50,p.id);toast('不可以丟掉客人的行李！','bad',p.id);return;}
+      if(h.kind==='lost'){mistake('lostbin','把失物丟進垃圾桶','拾到客人遺留的物品要交到失物登記處登記和保管，方便失主認領，不可以丟棄。',it.rect.x,it.rect.y,30,p.id);lost3=lost3.filter(l=>l.id!==h.lid);p.hold=null;toast('失物要登記，不可以丟掉！','bad',p.id);return;}
+      p.hold=null;sfx.drop();puff(it.rect.x+18,it.rect.y+18);return;
+  }
+}
+function bot3(p){
+  const h=p.hold,b=bagOf(h),all=items3(),dist=i=>{const q=itPos2(i,p);return Math.hypot(q.x-p.x,q.y-p.y);};
+  const near=k=>all.filter(i=>i.kind===k).sort((a,c)=>dist(a)-dist(c))[0],trash=()=>({it:near('trash')});
+  const others=G.players.filter(q=>q!==p&&q.hold),holding=k=>others.some(q=>q.hold.kind===k);
+  if(h){
+    if(b&&b.kind==='arrive')return{it:all.find(i=>i.kind==='door'&&i.door.no===b.room)};
+    if(b&&b.kind==='depart'&&!b.claim){const s=shelfFree();return s>=0?{it:all.find(i=>i.kind==='shelf'&&i.slot===s)}:{idle:{x:200,y:150}};}
+    if(b&&b.claim){const g=desk3.find(g=>g.kind==='collect'&&g.bid===b.id&&g.state==='waiting');return g?{it:all.find(i=>i.kind==='dguest'&&i.g===g)}:{idle:{x:200,y:380}};}
+    if(h.kind==='tag'){const u=bags3.find(x=>x.state==='curb'&&!x.tagged);return u?{it:all.find(i=>i.kind==='bag'&&i.bag===u)}:trash();}
+    if(h.kind==='svc'){const g=desk3.find(g=>g.kind==='ask'&&g.state==='waiting'&&g.svc===h.svc);return g?{it:all.find(i=>i.kind==='dguest'&&i.g===g)}:trash();}
+    if(h.kind==='lost')return{it:near('lf')};
+    return trash();}
+  if(p.role==='concierge'){
+    const ws=desk3.filter(g=>g.state==='waiting').sort((a,c)=>a.patience-c.patience);
+    for(const g of ws){if(g.kind==='ask'&&!others.some(q=>q.hold.kind==='svc'&&q.hold.svc===g.svc))return{it:all.find(i=>i.kind==='svc'&&i.slot===g.svc)};
+      if(g.kind==='collect'){const sb=bags3.find(x=>x.id===g.bid&&x.state==='shelf');if(sb)return{it:all.find(i=>i.kind==='shelf'&&i.slot===sb.slot)};}}
+    return{idle:{x:200,y:380}};}
+  const tagged=bags3.filter(x=>x.state==='curb'&&x.tagged).sort((a,c)=>a.patience-c.patience);if(tagged.length)return{it:all.find(i=>i.kind==='bag'&&i.bag===tagged[0])};
+  if(bags3.some(x=>x.state==='curb'&&!x.tagged)&&!holding('tag'))return{it:near('tags')};
+  const db=bags3.filter(x=>x.state==='door').sort((a,c)=>a.patience-c.patience);if(db.length&&shelfFree()>=0)return{it:all.find(i=>i.kind==='door'&&i.door.no===db[0].room)};
+  if(lost3.length){const l=lost3.find(l=>!l.held);if(l)return{it:all.find(i=>i.kind==='lost'&&i.lost===l)};}
+  return{idle:{x:700,y:420}};
+}
+function bg3(c){const R=mulberry(23);
+  // lobby marble
+  for(let y=164;y<520;y+=44)for(let x=304;x<W;x+=44){c.fillStyle=((x/44+y/44)|0)%2?'#ece3d3':'#ddd1bc';c.fillRect(x,y,44,44);}
+  c.strokeStyle='rgba(120,100,70,.12)';for(let i=0;i<14;i++){c.beginPath();let x=304+R()*960,y=170+R()*340;c.moveTo(x,y);for(let k=0;k<3;k++){x+=rand(-40,60);y+=rand(-20,30);c.lineTo(x,y);}c.stroke();}
+  c.fillStyle='#7a1f2b';c.fillRect(640,164,120,356);c.fillStyle='#c9a24a';c.fillRect(644,164,3,356);c.fillRect(753,164,3,356);
+  // guest floor corridor carpet
+  c.fillStyle='#24485a';c.fillRect(304,WALL,W-WALL-304,134);c.strokeStyle='rgba(255,255,255,.06)';for(let x=300;x<W;x+=26){c.beginPath();c.moveTo(x,WALL);c.lineTo(x+60,150);c.stroke();}
+  c.fillStyle='#c9a24a';c.fillRect(304,140,W-WALL-304,2);
+  c.save();c.globalAlpha=.16;c.fillStyle='#fff';c.font=`900 22px ${FONT}`;c.fillText('21/F 客房樓層',1090,130);c.restore();
+  // storage room floor + staff zone
+  c.fillStyle='#8d9aa8';c.fillRect(WALL,WALL,274,220);for(let y=WALL;y<236;y+=24){c.fillStyle='rgba(0,0,0,.06)';c.fillRect(WALL,y,274,1);}
+  c.save();c.globalAlpha=.25;c.fillStyle='#1a2333';c.font=`900 16px ${FONT}`;c.fillText('行李寄存室',140,130);c.restore();
+  c.fillStyle='#b98c5f';c.fillRect(WALL,250,236,270);for(let y=250;y<520;y+=22){c.fillStyle='rgba(60,30,10,.15)';c.fillRect(WALL,y+21,236,1);}
+  // driveway
+  c.fillStyle='#4a4f5a';c.fillRect(0,520,W,H-520);c.fillStyle='#c9ccd2';c.fillRect(0,516,W,6);
+  c.fillStyle='rgba(255,255,255,.55)';for(let x=40;x<W;x+=80)c.fillRect(x,586,40,4);
+  TAXI.forEach(t=>{c.strokeStyle='rgba(232,185,73,.6)';c.setLineDash([6,5]);c.lineWidth=2;c.strokeRect(t.x-64,540,128,64);c.setLineDash([]);});
+  c.fillStyle='#e8b949';c.font=`900 11px ${FONT}`;c.fillText('落客區 DROP-OFF',30,560);
+  // canopy shadow
+  c.fillStyle='rgba(0,0,0,.08)';c.fillRect(304,522,W,30);
+  // walls
+  const wall=(x,y,w,h)=>{c.fillStyle='#262c3a';c.fillRect(x,y,w,h);c.fillStyle='#3a4256';c.fillRect(x,y,w,Math.min(3,h));};
+  SOLIDS3.slice(0,9).forEach((r,i)=>{if(i===1)return;wall(r.x,r.y,r.w,r.h);});
+  c.fillStyle='#262c3a';c.fillRect(0,0,WALL,520);c.fillRect(W-WALL,0,WALL,520);
+  // lift doors
+  c.fillStyle='#b8c0cc';c.fillRect(ELEV.x0-34,150,30,14);c.fillRect(ELEV.x1+4,150,30,14);c.fillStyle='#e8b949';c.fillRect(ELEV.x0-8,152,4,10);
+  c.save();c.fillStyle='#f3dfb0';c.font=`700 11px ${FONT}`;c.fillText('電梯 ▲▼',ELEV.x0+40,176);c.restore();
+  const plaque=(x,y,t)=>{c.font=`700 11px ${FONT}`;const w=c.measureText(t).width+12;c.fillStyle='rgba(30,22,14,.78)';c.fillRect(x-w/2,y,w,17);c.fillStyle='#f3dfb0';c.textAlign='center';c.fillText(t,x,y+12.5);c.textAlign='left';};
+  // doors
+  DOORS3.forEach(d=>{c.fillStyle='#5a3d24';c.fillRect(d.rect.x,d.rect.y,d.rect.w,d.rect.h);c.fillStyle='#7a5236';c.fillRect(d.rect.x+4,d.rect.y+2,d.rect.w-8,d.rect.h-4);
+    c.fillStyle='#e8b949';c.beginPath();c.arc(d.rect.x+d.rect.w-10,d.rect.y+12,2.5,0,7);c.fill();
+    c.fillStyle='rgba(10,16,26,.85)';c.fillRect(d.x-20,d.rect.y+d.rect.h+4,40,15);c.fillStyle='#fff';c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillText(d.no,d.x,d.rect.y+d.rect.h+15.5);c.textAlign='left';});
+  // shelves
+  SHELF3.forEach((s,i)=>{c.fillStyle='#5a4632';c.fillRect(s.x,s.y,s.w,s.h);c.fillStyle='#7a6046';c.fillRect(s.x+3,s.y+3,s.w-6,s.h-6);
+    c.fillStyle='#1a2333';c.fillRect(s.x+(s.w>44?s.w/2-11:s.w-22),s.y+(s.w>44?s.h-14:2),22,12);c.fillStyle='#fff';c.font=`900 9px ${FONT}`;c.textAlign='center';c.fillText(CLAIMS[i],s.x+(s.w>44?s.w/2:s.w-11),s.y+(s.w>44?s.h-5:11));c.textAlign='left';});
+  // desk
+  blob(c,DESK3.x+19,DESK3.y+DESK3.h+4,24,8,.2);c.fillStyle='#4a2f1c';c.fillRect(DESK3.x,DESK3.y,DESK3.w,DESK3.h);c.fillStyle='#efe8dc';c.fillRect(DESK3.x+14,DESK3.y,24,DESK3.h);c.fillStyle='#c9a24a';c.fillRect(DESK3.x+12,DESK3.y,2,DESK3.h);
+  c.fillStyle='#e8b949';c.beginPath();c.arc(DESK3.x+26,DESK3.y+100,6,Math.PI,0);c.fill();
+  plaque(DESK3.x+19,DESK3.y+DESK3.h+6,'禮賓部 CONCIERGE');
+  // service rack
+  SRV.forEach((r,i)=>{c.fillStyle='#3b2817';c.fillRect(r.x,r.y,r.w,r.h);c.fillStyle=SVC[i].col;c.fillRect(r.x+4,r.y+5,r.w-10,r.h-10);c.fillStyle='#fff';c.fillRect(r.x+8,r.y+10,r.w-18,4);
+    c.fillStyle='#1a2333';c.font=`700 10px ${FONT}`;c.fillText(SVC[i].zh,r.x+r.w+6,r.y+23);});
+  // lost & found
+  c.fillStyle='#596273';c.fillRect(LF3.x,LF3.y,LF3.w,LF3.h);c.fillStyle='#fff3b0';c.fillRect(LF3.x+6,LF3.y+8,LF3.w-12,16);c.fillStyle='#8b95a3';c.fillRect(LF3.x+6,LF3.y+30,LF3.w-12,20);
+  plaque(LF3.x+60,LF3.y+20,'失物登記');
+  // tags stand
+  c.fillStyle='#5a3d24';c.fillRect(TAGS3.x,TAGS3.y,TAGS3.w,TAGS3.h);for(let k=0;k<4;k++){c.fillStyle=k%2?'#e8b949':'#f3dfb0';c.fillRect(TAGS3.x+6+k*7,TAGS3.y+6,5,24);}plaque(TAGS3.x+20,TAGS3.y-20,'行李牌');
+  // trash
+  [TR3A,TR3B].forEach(o=>{blob(c,o.x+o.w/2,o.y+o.h+2,o.w/2+2,6,.2);c.fillStyle='#2f6b4f';c.fillRect(o.x+3,o.y+4,o.w-6,o.h-6);c.fillStyle='#3f8a66';c.fillRect(o.x,o.y,o.w,8);});
+  plaque(TR3A.x+18,TR3A.y+TR3A.h+4,'垃圾桶');plaque(TR3B.x+18,TR3B.y-20,'垃圾桶');
+  // lobby decor: sofas, plants
+  const sofa=(x,y,w,h,col)=>{blob(c,x+w/2,y+h/2+6,w/2+6,h/2+4,.15);c.fillStyle=shade(col,-.25);rr(c,x,y,w,h,6);c.fill();c.fillStyle=col;rr(c,x+6,y+6,w-12,h-12,5);c.fill();};
+  sofa(900,250,120,40,'#2c6e6a');sofa(900,360,120,40,'#2c6e6a');c.fillStyle='#5b3a24';c.beginPath();c.ellipse(960,325,30,18,0,0,7);c.fill();
+  const plant=(x,y,r)=>{blob(c,x,y+r*.7,r,r*.5,.18);c.fillStyle='#6d4c33';c.beginPath();c.arc(x,y+4,r*.55,0,7);c.fill();
+    for(let k=0;k<9;k++){const a=k/9*Math.PI*2;c.fillStyle=k%2?'#2f7d4f':'#3f9a62';c.beginPath();c.ellipse(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*.42,r*.26,a,0,7);c.fill();}};
+  plant(330,190,18);plant(1236,190,18);plant(600,490,16);plant(800,490,16);
+  c.save();c.globalAlpha=.12;c.fillStyle='#2a1a0d';c.font=`900 34px ${FONT}`;c.fillText('大堂',440,330);c.font=`700 14px ${FONT}`;c.fillText('LOBBY',514,329);c.restore();
+}
+function drawBag(b,x,y,s=1){const c=ctx;blob(c,x,y+9*s,10*s,3*s,.2);c.fillStyle=b.col||'#3b4a6b';rr(c,x-9*s,y-11*s,18*s,20*s,3);c.fill();c.fillStyle='rgba(255,255,255,.15)';c.fillRect(x-7*s,y-9*s,3*s,16*s);
+  c.fillStyle='#262c3a';c.fillRect(x-4*s,y-15*s,8*s,4*s);
+  if(b.tagged){c.fillStyle='#e8b949';c.fillRect(x+5*s,y-6*s,12*s,9*s);c.fillStyle='#1a2333';c.font=`900 ${7*s}px ${FONT}`;c.fillText(b.claim||b.room.slice(2),x+6*s,y+1*s);}}
+function drawUnder3(){const c=ctx;
+  taxis3.forEach(t=>{if(!t)return;const x=t.x,y=580;blob(c,x,y+22,62,8,.25);c.fillStyle=t.col;rr(c,x-56,y-22,112,44,10);c.fill();c.fillStyle='#1d2533';rr(c,x-30,y-18,46,36,6);c.fill();
+    c.fillStyle='rgba(160,210,240,.6)';c.fillRect(x-26,y-15,16,30);c.fillStyle='#fff';c.fillRect(x+30,y-8,10,16);c.fillStyle='#1a2333';c.font=`900 9px ${FONT}`;c.fillText('TAXI',x+22,y+4);});
+  bags3.forEach(b=>{if(b.state==='curb'||b.state==='door'||b.state==='shelf')drawBag(b,b.x,b.y);});
+  lost3.forEach(l=>{if(l.held)return;const [nm,col]=LOSTT[l.type],t=performance.now()/300;c.save();c.globalAlpha=.35+Math.sin(t)*.15;c.fillStyle='#fff3b0';c.beginPath();c.arc(l.x,l.y,16,0,7);c.fill();c.restore();
+    c.fillStyle=col;rr(c,l.x-8,l.y-6,16,12,3);c.fill();});
+}
+function actors3(){const a=[];
+  walk3.forEach(w=>a.push({y:w.y,f:()=>drawPerson(w.x,w.y,{walk:w.walk,face:w.path[0]?{x:w.path[0].x-w.x,y:w.path[0].y-w.y}:{x:0,y:-1},skin:w.skin,cloth:w.cloth,hair:w.hair})}));
+  desk3.forEach(g=>a.push({y:g.y,f:()=>{
+    if(g.state==='waiting'){const r=g.patience/g.maxP;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(g.x,g.y+10,22,9,0,0,7);ctx.stroke();ctx.strokeStyle=ringCol(r);ctx.beginPath();ctx.ellipse(g.x,g.y+10,22,9,0,-Math.PI/2,-Math.PI/2+Math.PI*2*r);ctx.stroke();}
+    drawPerson(g.x,g.y,{walk:g.walk,face:g.state==='waiting'?{x:-1,y:0}:(g.path[0]?{x:g.path[0].x-g.x,y:g.path[0].y-g.y}:{x:0,y:1}),skin:g.skin,cloth:g.cloth,hair:g.hair});}}));
+  return a;}
+function drawOver3(){const c=ctx,easy=HINT==='easy';
+  desk3.forEach(g=>{if(g.state!=='waiting')return;const bx=g.x+26,by=g.y-30,w=g.kind==='ask'?(easy?190:170):150,h=g.kind==='ask'&&easy?58:44;
+    c.fillStyle='rgba(0,0,0,.18)';c.fillRect(bx+3,by+3,w,h);c.fillStyle='#fffdf8';c.fillRect(bx,by,w,h);const tab=g.kind==='ask'?'#e8b949':'#8b6cf0';c.fillStyle=tab;c.fillRect(bx,by,4,h);
+    c.font=`900 11px ${FONT}`;c.fillStyle=shade(tab,-.3);c.fillText(g.kind==='ask'?'查詢 ENQUIRY':'取回寄存行李',bx+10,by+14);
+    c.font=g.kind==='ask'?`500 12px ${FONT}`:`900 16px ${FONT}`;c.fillStyle='#1a2333';c.fillText(g.kind==='ask'?g.desc:`收據 ${g.claim}`,bx+10,by+33);
+    if(g.kind==='ask'&&easy){c.font=`700 11px ${FONT}`;c.fillStyle=SVC[g.svc].col;c.fillText('→ '+SVC[g.svc].zh,bx+10,by+50);}});
+  bags3.forEach(b=>{if(b.state==='curb'||b.state==='door'){const r=b.patience/b.maxP,x=b.x,y=b.state==='door'?b.y+20:b.y-26;
+    c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.2)';c.beginPath();c.arc(x,y,6,0,7);c.stroke();c.strokeStyle=ringCol(r);c.beginPath();c.arc(x,y,6,-Math.PI/2,-Math.PI/2+Math.PI*2*r);c.stroke();
+    if(b.state==='curb'&&!b.tagged){c.fillStyle='#e5484d';c.font=`900 10px ${FONT}`;c.textAlign='center';c.fillText('未掛牌',x,y-10);c.textAlign='left';}
+    if(b.state==='door'){c.fillStyle='#8b6cf0';c.font=`900 10px ${FONT}`;c.textAlign='center';c.fillText('寄存',x,y+18);c.textAlign='left';}}});
+  walk3.forEach(w=>{c.font=`700 10px ${FONT}`;const tw=c.measureText(w.label).width+8;c.fillStyle='rgba(12,20,33,.75)';c.fillRect(w.x-tw/2,w.y-48,tw,14);c.fillStyle='#fff';c.textAlign='center';c.fillText(w.label,w.x,w.y-37.5);c.textAlign='left';});
+}
+function guide3(){if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
+  const box=r=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);c.restore();};
+  G.players.forEach(p=>{if(!p.local||!p.hold)return;const h=p.hold,b=bagOf(h);
+    if(b&&b.kind==='arrive'){const d=DOORS3.find(d=>d.no===b.room);if(d)box(d.rect);}
+    else if(b&&!b.claim){const s=shelfFree();if(s>=0)box(SHELF3[s]);}
+    else if(b&&b.claim){const g=desk3.find(g=>g.bid===b.id&&g.state==='waiting');if(g)box({x:g.x-20,y:g.y-30,w:40,h:50});}
+    else if(h.kind==='tag')bags3.forEach(x=>{if(x.state==='curb'&&!x.tagged)box({x:x.x-14,y:x.y-16,w:28,h:30});});
+    else if(h.kind==='svc')desk3.forEach(g=>{if(g.kind==='ask'&&g.state==='waiting'&&g.svc===h.svc)box({x:g.x-20,y:g.y-30,w:40,h:50});});
+    else if(h.kind==='lost')box(LF3);});}
+function chips3(){const T=[];
+  bags3.forEach(b=>{if(b.kind==='arrive'&&b.state!=='done')T.push(['tneed',`行李 → ${b.room}`,b.tagged?'已掛牌':'未掛牌']);});
+  bags3.forEach(b=>{if(b.kind==='depart'&&b.state==='door')T.push(['tneed',`寄存 ${b.room}`,'待收取']);});
+  desk3.forEach(g=>{if(g.state==='waiting')T.push(['tbusy',g.kind==='ask'?'禮賓查詢':`取回 ${g.claim}`,g.kind==='ask'?'等候中':'等候中']);});
+  const st=bags3.filter(b=>b.state==='shelf').length;T.push(['tok','寄存架',`${st}/6 件`]);
+  return T.slice(0,6).map(([c,a,b])=>`<div class="chip ${c}"><b>${a}</b><span>${b}</span></div>`).join('');}
+function ser3(){return{
+  bg:bags3.map(b=>({i:b.id,k:b.kind,r:b.room,tg:b.tagged?1:0,s:b.state,x:r1(b.x),y:r1(b.y),c:b.claim||0,sl:b.slot==null?-1:b.slot,ho:b.holder==null?-1:b.holder,pa:r1(b.patience),mp:r1(b.maxP),cl:b.col})),
+  dk:desk3.map(g=>({i:g.id,k:g.kind,sp:g.spot,x:r1(g.x),y:r1(g.y),s:g.state,sk:g.skin,cl:g.cloth,h:g.hair,pa:r1(g.patience),mp:r1(g.maxP),sv:g.svc==null?-1:g.svc,d:g.desc||0,cm:g.claim||0,bi:g.bid||0,px:g.path[0]?r1(g.path[0].x):0,py:g.path[0]?r1(g.path[0].y):0})),
+  ls:lost3.map(l=>[l.id,l.type,r1(l.x),r1(l.y),l.held?1:0]),
+  tx:taxis3.map(t=>t?[r1(t.x),t.col]:0),
+  wk:walk3.map(w=>({x:r1(w.x),y:r1(w.y),sk:w.skin,cl:w.cloth,h:w.hair,l:w.label,px:w.path[0]?r1(w.path[0].x):0,py:w.path[0]?r1(w.path[0].y):0}))};}
+function apply3(s){
+  const ob=new Map(bags3.map(b=>[b.id,b]));
+  bags3=(s.bg||[]).map(o=>{const b=ob.get(o.i)||{x:o.x,y:o.y};Object.assign(b,{id:o.i,kind:o.k,room:o.r,tagged:!!o.tg,state:o.s,claim:o.c||null,slot:o.sl<0?null:o.sl,holder:o.ho<0?null:o.ho,patience:o.pa,maxP:o.mp,col:o.cl});
+    if(b.state==='held'){b.x=o.x;b.y=o.y;}else{b.x=o.x;b.y=o.y;}return b;});
+  const og=new Map(desk3.map(g=>[g.id,g]));DSPOT.forEach(sp=>sp.g=null);
+  desk3=(s.dk||[]).map(o=>{const g=og.get(o.i)||{x:o.x,y:o.y,walk:0};Object.assign(g,{id:o.i,kind:o.k,spot:o.sp,tx:o.x,ty:o.y,state:o.s,skin:o.sk,cloth:o.cl,hair:o.h,patience:o.pa,maxP:o.mp,svc:o.sv<0?null:o.sv,desc:o.d||'',claim:o.cm||null,bid:o.bi||0,
+    path:o.s!=='waiting'&&(o.px||o.py)?[{x:o.px,y:o.py}]:[]});if(g.state==='waiting'||g.state==='walking')DSPOT[g.spot].g=g;return g;});
+  lost3=(s.ls||[]).map(a=>({id:a[0],type:a[1],x:a[2],y:a[3],held:!!a[4],life:9}));
+  taxis3=[0,1,2].map(i=>{const t=(s.tx||[])[i];return t?{x:t[0],col:t[1],state:'x'}:null;});
+  const ow=walk3;walk3=(s.wk||[]).map((o,i)=>{const w=ow[i]||{x:o.x,y:o.y,walk:0};Object.assign(w,{tx:o.x,ty:o.y,skin:o.sk,cloth:o.cl,hair:o.h,label:o.l,path:o.px||o.py?[{x:o.px,y:o.py}]:[]});return w;});
+}
+function smooth3(dt){const k=Math.min(1,dt*12);[...desk3,...walk3].forEach(g=>{if(g.tx!=null){const mv=Math.hypot(g.tx-g.x,g.ty-g.y)>1;g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(mv)g.walk+=dt*10;}});}
+
+/* ======================= LEVEL 4 : BANQUET & MICE ======================= */
+const RM4=[{id:'A',name:'宴會廳',x0:WALL,x1:620,gx:260},{id:'B',name:'會議室',x0:640,x1:W-WALL,gx:900}];
+RM4.forEach(r=>{r.zone={x:r.x0+44,y:84,w:r.x1-r.x0-88,h:246};r.cx=(r.x0+r.x1)/2;});
+const RW4Y=360;
+const ST4={chair:{x:250,y:572,w:70,h:52,zh:'椅子'},long:{x:340,y:572,w:90,h:52,zh:'長枱'},round:{x:450,y:572,w:70,h:52,zh:'圓枱'}};
+const AV4={proj:{x:640,y:576,w:50,h:48,zh:'投影機'},mic:{x:700,y:576,w:50,h:48,zh:'咪高峰'},podium:{x:760,y:576,w:50,h:48,zh:'講台'}};
+const PANTRY={x:1000,y:572,w:84,h:52,name:'茶點車'};
+const TR4A={x:560,y:584,w:36,h:36},TR4B={x:1180,y:584,w:36,h:36};
+const STYLES={
+  theatre:{zh:'劇院式',en:'Theatre',need:{chair:3},tip:'劇院式（Theatre）：只排椅子，一行行面向講台，沒有枱。適合講座、研討會、發佈會，可容納最多人。',events:['保險公司年度研討會','新產品發佈會','公開講座']},
+  classroom:{zh:'課室式',en:'Classroom',need:{long:2,chair:2},tip:'課室式（Classroom）：長枱一行行面向講台，椅子放在長枱後面。適合培訓課程、需要寫字的研習班。',events:['員工培訓課程','證書課程考試','電腦研習班']},
+  banquet:{zh:'宴會式',en:'Banquet',need:{round:2,chair:2},tip:'宴會式（Banquet）：圓枱配椅子，每枱約 10–12 人。適合婚宴、晚宴、周年聚餐。',events:['婚宴','學校畢業晚宴','公司周年晚宴']},
+  ushape:{zh:'U 形',en:'U-shape',need:{long:2,chair:1},tip:'U 形（U-shape）：長枱排成 U 字，椅子放外圍，主持人站在開口位置。適合工作坊、小組討論，方便互動。',events:['管理層工作坊','小組討論會','顧問簡報會']},
+  board:{zh:'會議室式',en:'Boardroom',need:{long:1,chair:1},tip:'會議室式（Boardroom）：一張長枱，所有人圍着長枱而坐。適合董事會、小型會議。',events:['董事會會議','合約簽署會議','部門主管會議']}};
+const SKEYS=Object.keys(STYLES);
+const SOLIDS4=(()=>{const a=[];const A=r=>a.push({x:r.x,y:r.y,w:r.w,h:r.h});
+  A({x:0,y:0,w:W,h:WALL});A({x:0,y:H-WALL,w:W,h:WALL});A({x:0,y:0,w:WALL,h:H});A({x:W-WALL,y:0,w:WALL,h:H});
+  A({x:620,y:0,w:20,h:RW4Y+14});
+  RM4.forEach(r=>{A({x:r.x0,y:RW4Y,w:r.gx-r.x0,h:14});A({x:r.gx+120,y:RW4Y,w:r.x1-r.gx-120,h:14});A({x:r.cx-90,y:WALL,w:180,h:30});});
+  Object.values(ST4).forEach(A);Object.values(AV4).forEach(A);A(PANTRY);A(TR4A);A(TR4B);return a;})();
+let rooms4=[];
+function reset4(){GRID=null;buildGrid();rooms4=RM4.map(r=>({id:r.id,state:'idle',ord:null,next:r.id==='A'?0.5:14,t:0,coffee:null,guests:0}));}
+function newOrder(R){const st=pick(SKEYS),S=STYLES[st],av=['proj','mic','podium'].filter(()=>Math.random()<.5);if(!av.length)av.push(pick(['proj','mic','podium']));
+  R.ord={style:st,event:pick(S.events),pax:st==='board'?pick([12,16]):st==='ushape'?pick([20,24]):pick([80,120,150]),need:{...S.need},got:{chair:0,long:0,round:0},av,avGot:[],coffee:Math.random()<.7,
+    dl:52*dif().pa,dlMax:52*dif().pa};R.state='setup';sfx.bell();}
+const need4=R=>R.ord?Object.keys(R.ord.need).reduce((n,k)=>n+Math.max(0,R.ord.need[k]-R.ord.got[k]),0)+R.ord.av.filter(a=>!R.ord.avGot.includes(a)).length:0;
+function startEvent(R,late){R.state='running';R.t=30;R.coffee=R.ord.coffee?{at:15,due:null}:null;R.guests=1;
+  if(!late){const bonus=Math.round(40*R.ord.dl/R.ord.dlMax);addScore(50+bonus,RM4.find(x=>x.id===R.id).cx,200);G.stats.events++;sfx.good();burst(RM4.find(x=>x.id===R.id).cx,200,['#ffd75e','#fff','#f2994a'],26);
+    toast(`${STYLES[R.ord.style].zh}佈置完成，「${R.ord.event}」準時開始！`,'good');}}
+function update4(dt){if(G.phase!=='play')return;
+  rooms4.forEach(R=>{const RM=RM4.find(x=>x.id===R.id);
+    if(R.state==='idle'){R.next-=dt;if(R.next<=0)newOrder(R);}
+    else if(R.state==='setup'){R.ord.dl-=dt;if(need4(R)===0)startEvent(R,false);
+      else if(R.ord.dl<=0){mistake('late_setup',`「${R.ord.event}」開始時佈置未完成`,'會議和宴會的佈置必須在活動開始前完成：按活動單（Banquet Event Order）準備枱椅款式和影音設備，並預留時間檢查。',RM.cx,200,40);
+        toast(`「${R.ord.event}」開始了，但佈置未完成！`,'bad');startEvent(R,true);}}
+    else if(R.state==='running'){R.t-=dt;
+      if(R.coffee){if(R.coffee.due==null&&R.t<=R.coffee.at){R.coffee.due=25*dif().pa;R.coffee.max=R.coffee.due;sfx.bell();toast(`${RM.name}：茶點時間到，請送上茶點`,'');}
+        else if(R.coffee.due!=null&&!R.coffee.done){R.coffee.due-=dt;if(R.coffee.due<=0){R.coffee.done=true;mistake('coffee',`${RM.name}茶點送遲了`,'會議中段的茶點（coffee break）要準時送到，讓與會者休息交流，這是會議服務質素的重要一環。',RM.cx,200,25);}}}
+      if(R.t<=0){R.state='teardown';R.guests=0;toast(`${RM.name}的活動完結，請清場`,'');}}});
+}
+function tick4(){}
+function items4(){const L4=[];
+  Object.entries(ST4).forEach(([k,r])=>L4.push({kind:'furn',f:k,rect:r}));Object.entries(AV4).forEach(([k,r])=>L4.push({kind:'av',a:k,rect:r}));
+  L4.push({kind:'pantry',rect:PANTRY},{kind:'trash',rect:TR4A},{kind:'trash',rect:TR4B});
+  rooms4.forEach((R,i)=>L4.push({kind:'room',R,rm:RM4[i],rect:RM4[i].zone}));return L4;}
+function hint4(p,it){const h=p.hold;
+  switch(it.kind){
+    case'furn':return h?ST4[it.f].zh:`取${ST4[it.f].zh}`;case'av':return h?AV4[it.a].zh:`取${AV4[it.a].zh}`;case'pantry':return h?'茶點車':'取茶點';
+    case'trash':return h?'丟棄':'垃圾桶';
+    case'room':{const R=it.R,nm=it.rm.name;if(R.state==='teardown')return h?`${nm}待清場`:'清場';
+      if(R.state==='running'){if(h&&h.kind==='coffee'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done)return'送上茶點';return`${nm}活動進行中`;}
+      if(R.state==='setup'){if(h&&h.kind==='furn')return`擺放${ST4[h.f].zh}`;if(h&&h.kind==='av')return`安裝${AV4[h.a].zh}`;return`${nm}：佈置中`;}return`${nm}（未有活動）`;}
+  }return'';}
+function interact4(p){
+  if(G.phase!=='play'||p.act)return;const it=p.target;if(!it){if(p.hold)toast('附近沒有可以互動的東西','',p.id);return;}const h=p.hold;
+  switch(it.kind){
+    case'furn':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'furn',f:it.f};sfx.pick();return;
+    case'av':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'av',a:it.a};sfx.pick();return;
+    case'pantry':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'coffee'};sfx.pick();return;
+    case'trash':if(!h){toast('手上沒有東西要丟','',p.id);return;}p.hold=null;sfx.drop();puff(it.rect.x+18,it.rect.y+18);return;
+    case'room':{const R=it.R,RM=it.rm,O=R.ord;
+      if(R.state==='teardown'){if(h){toast('先空出雙手才可以清場','',p.id);return;}
+        startAct(p,1.6,'清場',()=>{if(R.state!=='teardown')return;R.state='idle';R.ord=null;R.next=rand(5,9);addScore(20,RM.cx,200,p.id);credit(p.id,'tear');sfx.pick();});return;}
+      if(R.state==='running'){if(h&&h.kind==='coffee'){if(R.coffee&&R.coffee.due!=null&&!R.coffee.done){R.coffee.done=true;p.hold=null;addScore(30,RM.cx,200,p.id);credit(p.id,'coffee');G.stats.coffee++;sfx.good();}else toast('現在不是茶點時間','',p.id);return;}
+        toast('活動進行中，請勿打擾','',p.id);return;}
+      if(R.state!=='setup'){toast(`${RM.name}暫時未有活動`,'',p.id);return;}
+      if(!h){toast(`${RM.name}：看門外的活動單，搬來需要的枱椅和設備`,'',p.id);return;}
+      if(h.kind==='furn'){const S=STYLES[O.style];
+        if(!S.need[h.f]){mistake('style_'+O.style,`${S.zh}不需要${ST4[h.f].zh}`,S.tip,RM.cx,200,20,p.id);toast(`<b>款式錯誤：</b>${S.zh}不用${ST4[h.f].zh}`,'bad',p.id);return;}
+        if(O.got[h.f]>=S.need[h.f]){toast(`${ST4[h.f].zh}已經足夠`,'',p.id);return;}
+        startAct(p,.8,'擺放',()=>{O.got[h.f]++;p.hold=null;addScore(8,RM.cx,220,p.id);credit(p.id,'furn');sfx.drop();});return;}
+      if(h.kind==='av'){if(!O.av.includes(h.a)){toast(`活動單沒有要求${AV4[h.a].zh}`,'',p.id);return;}if(O.avGot.includes(h.a)){toast(`${AV4[h.a].zh}已經安裝`,'',p.id);return;}
+        startAct(p,.8,'安裝',()=>{O.avGot.push(h.a);p.hold=null;addScore(8,RM.cx,220,p.id);credit(p.id,'av');sfx.drop();});return;}
+      toast('現在不需要這件物品','',p.id);return;}
+  }
+}
+function bot4(p){const h=p.hold,all=items4(),rI=R=>all.find(i=>i.kind==='room'&&i.R===R),trash=()=>({it:all.find(i=>i.kind==='trash')});
+  const others=G.players.filter(q=>q!==p&&q.hold),carrying=(k,v)=>others.filter(q=>q.hold.kind===k&&(q.hold.f===v||q.hold.a===v)).length;
+  if(h){if(h.kind==='furn'){const R=rooms4.find(R=>R.state==='setup'&&STYLES[R.ord.style].need[h.f]>R.ord.got[h.f]);return R?{it:rI(R)}:trash();}
+    if(h.kind==='av'){const R=rooms4.find(R=>R.state==='setup'&&R.ord.av.includes(h.a)&&!R.ord.avGot.includes(h.a));return R?{it:rI(R)}:trash();}
+    if(h.kind==='coffee'){const R=rooms4.find(R=>R.state==='running'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done);return R?{it:rI(R)}:trash();}return trash();}
+  const setup=rooms4.filter(R=>R.state==='setup').sort((a,b)=>a.ord.dl-b.ord.dl);
+  const furnTask=()=>{for(const R of setup){for(const k of Object.keys(R.ord.need)){if(R.ord.need[k]-R.ord.got[k]-carrying('furn',k)>0)return{it:all.find(i=>i.kind==='furn'&&i.f===k)};}}return null;};
+  const avTask=()=>{for(const R of setup)for(const a of R.ord.av)if(!R.ord.avGot.includes(a)&&!carrying('av',a))return{it:all.find(i=>i.kind==='av'&&i.a===a)};return null;};
+  const cof=rooms4.find(R=>R.state==='running'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done)&&!others.some(q=>q.hold.kind==='coffee');
+  const tear=rooms4.find(R=>R.state==='teardown');
+  if(p.role==='setup'){return furnTask()||(tear?{it:rI(tear)}:null)||avTask()||{idle:{x:400,y:480}};}
+  if(cof)return{it:all.find(i=>i.kind==='pantry')};
+  return avTask()||(tear?{it:rI(tear)}:null)||furnTask()||{idle:{x:820,y:470}};
+}
+function bg4(c){const R=mulberry(31);
+  RM4.forEach((r,i)=>{c.fillStyle=i?'#3a3352':'#4a2b3a';c.fillRect(r.x0,WALL,r.x1-r.x0,RW4Y-WALL);
+    c.strokeStyle='rgba(255,215,140,.07)';for(let x=r.x0;x<r.x1;x+=36)for(let y=WALL;y<RW4Y;y+=36){c.beginPath();c.arc(x+18,y+18,8,0,7);c.stroke();}
+    c.strokeStyle='#c9a24a';c.lineWidth=2;c.strokeRect(r.x0+20,WALL+40,r.x1-r.x0-40,RW4Y-WALL-56);c.lineWidth=1;
+    // stage
+    c.fillStyle='#2a1c14';c.fillRect(r.cx-90,WALL,180,30);c.fillStyle='#5a3d24';c.fillRect(r.cx-86,WALL+2,172,24);
+    c.save();c.globalAlpha=.18;c.fillStyle='#fff';c.font=`900 26px ${FONT}`;c.textAlign='center';c.fillText(r.name,r.cx,250);c.restore();});
+  // BOH corridor
+  c.fillStyle='#8d949e';c.fillRect(WALL,RW4Y,W-2*WALL,H-RW4Y);for(let y=RW4Y;y<H;y+=30){c.fillStyle='rgba(0,0,0,.05)';c.fillRect(WALL,y,W,1);}
+  for(let x=WALL;x<W;x+=60){c.fillStyle='rgba(0,0,0,.04)';c.fillRect(x,RW4Y,1,H);}
+  c.fillStyle='#e8b949';c.fillRect(WALL,540,W-2*WALL,3);
+  c.save();c.globalAlpha=.25;c.fillStyle='#1a2333';c.font=`900 18px ${FONT}`;c.fillText('後勤通道 BACK OF HOUSE',540,470);c.restore();
+  const wall=(x,y,w,h)=>{c.fillStyle='#262c3a';c.fillRect(x,y,w,h);c.fillStyle='#3a4256';c.fillRect(x,y,w,Math.min(3,h));};
+  SOLIDS4.slice(0,5).forEach(r=>wall(r.x,r.y,r.w,r.h));RM4.forEach(r=>{wall(r.x0,RW4Y,r.gx-r.x0,14);wall(r.gx+120,RW4Y,r.x1-r.gx-120,14);
+    c.fillStyle='#c9a24a';c.fillRect(r.gx,RW4Y,4,14);c.fillRect(r.gx+116,RW4Y,4,14);});
+  const plaque=(x,y,t)=>{c.font=`700 11px ${FONT}`;const w=c.measureText(t).width+12;c.fillStyle='rgba(30,22,14,.78)';c.fillRect(x-w/2,y,w,17);c.fillStyle='#f3dfb0';c.textAlign='center';c.fillText(t,x,y+12.5);c.textAlign='left';};
+  // furniture store
+  const box=(r)=>{blob(c,r.x+r.w/2,r.y+r.h+2,r.w/2,5,.2);c.fillStyle='#3b4250';c.fillRect(r.x,r.y,r.w,r.h);};
+  box(ST4.chair);for(let k=0;k<4;k++){c.fillStyle='#7a5236';c.fillRect(ST4.chair.x+8+k*3,ST4.chair.y+6+k*9,50,8);}
+  box(ST4.long);for(let k=0;k<3;k++){c.fillStyle='#efe8dc';c.fillRect(ST4.long.x+6,ST4.long.y+6+k*14,78,10);}
+  box(ST4.round);for(let k=0;k<2;k++){c.fillStyle='#efe8dc';c.beginPath();c.ellipse(ST4.round.x+35,ST4.round.y+18+k*16,28,8,0,0,7);c.fill();c.strokeStyle='#c9bfae';c.stroke();}
+  Object.values(ST4).forEach(r=>plaque(r.x+r.w/2,r.y-22,r.zh));
+  // AV
+  Object.entries(AV4).forEach(([k,r])=>{box(r);c.fillStyle='#1d2027';c.fillRect(r.x+6,r.y+6,r.w-12,r.h-12);c.fillStyle='#4fd1c5';
+    if(k==='proj'){c.fillRect(r.x+12,r.y+16,26,14);c.fillStyle='#fff';c.beginPath();c.arc(r.x+32,r.y+23,4,0,7);c.fill();}
+    if(k==='mic'){c.fillStyle='#c8ced8';c.fillRect(r.x+22,r.y+18,6,20);c.beginPath();c.arc(r.x+25,r.y+16,6,0,7);c.fill();}
+    if(k==='podium'){c.fillStyle='#8a6446';c.fillRect(r.x+12,r.y+12,26,26);c.fillStyle='#c9a24a';c.fillRect(r.x+12,r.y+12,26,4);}
+    plaque(r.x+r.w/2,r.y-22,r.zh);});
+  c.fillStyle='rgba(30,22,14,.55)';c.font=`900 11px ${FONT}`;c.fillText('家具倉 FURNITURE',250,532);c.fillText('影音設備 AV',640,532);
+  // pantry
+  box(PANTRY);c.fillStyle='#c8ced8';c.fillRect(PANTRY.x+8,PANTRY.y+8,30,30);c.fillStyle='#8a6446';c.beginPath();c.arc(PANTRY.x+60,PANTRY.y+22,10,0,7);c.fill();plaque(PANTRY.x+42,PANTRY.y-22,'茶點車');
+  [TR4A,TR4B].forEach(o=>{blob(c,o.x+o.w/2,o.y+o.h+2,o.w/2+2,6,.2);c.fillStyle='#2f6b4f';c.fillRect(o.x+3,o.y+4,o.w-6,o.h-6);c.fillStyle='#3f8a66';c.fillRect(o.x,o.y,o.w,8);plaque(o.x+18,o.y-22,'垃圾桶');});
+}
+function layoutPts(st,z){const P={chairs:[],tables:[]},cx=z.x+z.w/2;
+  if(st==='theatre'){for(let r=0;r<4;r++)for(let k=0;k<10;k++)P.chairs.push({x:z.x+40+k*(z.w-80)/9,y:z.y+50+r*46,g:Math.floor(r*3/4)});}
+  else if(st==='classroom'){for(let r=0;r<3;r++)for(let c2=0;c2<2;c2++){const tx=cx+(c2?40:-40)-(c2?0:150),ty=z.y+40+r*64;P.tables.push({x:tx,y:ty,w:150,h:16,g:r*2+c2<3?0:1});
+    for(let k=0;k<3;k++)P.chairs.push({x:tx+25+k*50,y:ty+28,g:r<2?0:1});}}
+  else if(st==='banquet'){for(let r=0;r<2;r++)for(let k=0;k<3;k++){const tx=z.x+z.w*(k+.5)/3,ty=z.y+65+r*120;P.tables.push({x:tx,y:ty,r:28,g:r});for(let a=0;a<8;a++)P.chairs.push({x:tx+Math.cos(a/8*6.283)*42,y:ty+Math.sin(a/8*6.283)*42,g:r});}}
+  else if(st==='ushape'){const L=z.x+60,Rr=z.x+z.w-60,T=z.y+40,B=z.y+z.h-30;P.tables.push({x:L,y:T,w:Rr-L,h:16,g:0},{x:L,y:T,w:16,h:B-T,g:1},{x:Rr-16,y:T,w:16,h:B-T,g:1});
+    for(let k=0;k<8;k++)P.chairs.push({x:L+20+k*(Rr-L-40)/7,y:T-14,g:0});for(let k=0;k<5;k++){P.chairs.push({x:L-16,y:T+30+k*(B-T-40)/4,g:0});P.chairs.push({x:Rr+16,y:T+30+k*(B-T-40)/4,g:0});}}
+  else if(st==='board'){const tw=Math.min(320,z.w-120);P.tables.push({x:cx-tw/2,y:z.y+z.h/2-30,w:tw,h:60,g:0});for(let k=0;k<6;k++){P.chairs.push({x:cx-tw/2+25+k*(tw-50)/5,y:z.y+z.h/2-48,g:0});P.chairs.push({x:cx-tw/2+25+k*(tw-50)/5,y:z.y+z.h/2+48,g:0});}
+    P.chairs.push({x:cx-tw/2-18,y:z.y+z.h/2,g:0},{x:cx+tw/2+18,y:z.y+z.h/2,g:0});}
+  return P;}
+function drawUnder4(){const c=ctx,seed=mulberry(5);
+  rooms4.forEach((R,i)=>{const RM=RM4[i],z=RM.zone;
+    if(R.ord&&(R.state!=='idle')){const O=R.ord,S=STYLES[O.style],P=layoutPts(O.style,z);
+      const nT=S.need.long||S.need.round||0,gotT=O.got.long+O.got.round,nC=S.need.chair;
+      const showT=R.state==='setup'?gotT/(nT||1):1,showC=R.state==='setup'?O.got.chair/nC:1;
+      P.tables.forEach((t,k)=>{if((k+1)/P.tables.length>showT+1e-6)return;blob(c,t.x+(t.w||0)/2,t.y+(t.h||0)+4,(t.w||t.r*2)/2,5,.2);c.fillStyle='#fbf8f2';
+        if(t.r){c.beginPath();c.arc(t.x,t.y,t.r,0,7);c.fill();c.strokeStyle='#d9cfbd';c.stroke();c.fillStyle='#d65a74';c.beginPath();c.arc(t.x,t.y,4,0,7);c.fill();}else{c.fillRect(t.x,t.y,t.w,t.h);c.strokeStyle='#d9cfbd';c.strokeRect(t.x,t.y,t.w,t.h);}});
+      P.chairs.forEach((ch,k)=>{if((k+1)/P.chairs.length>showC+1e-6)return;c.fillStyle='#b8862e';rr(c,ch.x-6,ch.y-6,12,12,3);c.fill();
+        if(R.state==='running'&&seed()<.75){drawPerson(ch.x,ch.y-4,{walk:0,face:{x:0,y:-1},skin:SKIN[k%5],cloth:CLOTH[k%8],hair:HAIR[k%6]});}});
+      if(O.avGot.includes('proj')){c.fillStyle='#fff';c.fillRect(RM.cx-60,WALL+3,120,8);c.fillStyle='rgba(120,200,255,.5)';c.fillRect(RM.cx-56,WALL+4,112,6);}
+      if(O.avGot.includes('podium')){c.fillStyle='#8a6446';c.fillRect(RM.cx+62,WALL+8,18,18);c.fillStyle='#c9a24a';c.fillRect(RM.cx+62,WALL+8,18,3);}
+      if(O.avGot.includes('mic')){c.fillStyle='#c8ced8';c.beginPath();c.arc(RM.cx-70,WALL+16,5,0,7);c.fill();c.fillRect(RM.cx-71,WALL+20,2,10);}
+      if(R.state==='running'&&R.coffee&&R.coffee.done){c.fillStyle='#c8ced8';c.fillRect(z.x+z.w-40,z.y+z.h-24,28,18);c.fillStyle='#8a6446';c.beginPath();c.arc(z.x+z.w-26,z.y+z.h-15,5,0,7);c.fill();}
+      if(R.state==='teardown'){c.fillStyle='rgba(120,90,60,.35)';for(let k=0;k<10;k++){c.beginPath();c.arc(z.x+seed()*z.w,z.y+seed()*z.h,4+seed()*5,0,7);c.fill();}}}
+  });
+}
+function actors4(){return[];}
+function drawOver4(){const c=ctx,hh=HINT;
+  rooms4.forEach((R,i)=>{const RM=RM4[i],O=R.ord;const x=RM.gx-10,y=RW4Y+22,w=228;
+    if(R.state==='idle'){c.fillStyle='rgba(12,20,33,.75)';c.fillRect(x,y,150,22);c.fillStyle='#9fb1ca';c.font=`700 11px ${FONT}`;c.fillText(`${RM.name}：暫無活動`,x+8,y+15);return;}
+    const S=STYLES[O.style];let lines=[];
+    if(R.state==='setup'){lines.push([`活動單 BEO · ${O.event}`,'#8b6cf0',11,900]);
+      lines.push([hh==='hard'?`${O.pax} 人 · 款式自行判斷`:`${S.zh}（${S.en}）· ${O.pax} 人`,'#1a2333',14,900]);
+      const furn=Object.keys(S.need).map(k=>`${ST4[k].zh} ${O.got[k]}/${S.need[k]}`).join('　');
+      lines.push([hh==='easy'?furn:`已擺放：${Object.keys(O.got).filter(k=>O.got[k]).map(k=>`${ST4[k].zh}×${O.got[k]}`).join(' ')||'—'}`,'#4a5568',11,700]);
+      lines.push(['設備：'+O.av.map(a=>(O.avGot.includes(a)?'✓':'□')+AV4[a].zh).join(' ')+(O.coffee?'　☕茶點':''),'#4a5568',11,700]);}
+    else if(R.state==='running'){lines.push([`進行中 · ${O.event}`,'#2fbf71',12,900]);
+      if(R.coffee&&R.coffee.due!=null&&!R.coffee.done)lines.push(['☕ 請送上茶點！','#e5484d',13,900]);else lines.push([`${S.zh} · 剩 ${Math.ceil(R.t)} 秒`,'#4a5568',11,700]);}
+    else if(R.state==='teardown'){lines.push(['活動完結：待清場','#e5484d',13,900]);}
+    const h=10+lines.length*17;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y+3,w,h);c.fillStyle='#fffdf8';c.fillRect(x,y,w,h);c.fillStyle=R.state==='setup'?'#8b6cf0':R.state==='running'?'#2fbf71':'#e5484d';c.fillRect(x,y,4,h);
+    lines.forEach((l,k)=>{c.font=`${l[3]} ${l[2]}px ${FONT}`;c.fillStyle=l[1];c.fillText(l[0],x+10,y+18+k*17);});
+    let r=null;if(R.state==='setup')r=O.dl/O.dlMax;else if(R.state==='running'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done)r=R.coffee.due/R.coffee.max;
+    if(r!=null){c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(x+w-16,y+16,9,0,7);c.stroke();c.strokeStyle=ringCol(r);c.beginPath();c.arc(x+w-16,y+16,9,-Math.PI/2,-Math.PI/2+Math.PI*2*r);c.stroke();}
+  });
+}
+function guide4(){if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
+  const box=r=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);c.restore();};
+  G.players.forEach(p=>{if(!p.local)return;const h=p.hold;
+    if(!h){rooms4.forEach(R=>{if(R.state==='setup'){Object.keys(R.ord.need).forEach(k=>{if(R.ord.got[k]<R.ord.need[k])box(ST4[k]);});R.ord.av.forEach(a=>{if(!R.ord.avGot.includes(a))box(AV4[a]);});}
+      if(R.state==='running'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done)box(PANTRY);});return;}
+    rooms4.forEach((R,i)=>{const ok=(h.kind==='furn'&&R.state==='setup'&&STYLES[R.ord.style].need[h.f]>R.ord.got[h.f])||(h.kind==='av'&&R.state==='setup'&&R.ord.av.includes(h.a)&&!R.ord.avGot.includes(h.a))||(h.kind==='coffee'&&R.state==='running'&&R.coffee&&R.coffee.due!=null&&!R.coffee.done);if(ok)box(RM4[i].zone);});});}
+function chips4(){return rooms4.map((R,i)=>{const RM=RM4[i];const lab={idle:'暫無活動',setup:R.ord?`佈置：${HINT==='hard'?R.ord.event:STYLES[R.ord.style].zh}`:'',running:'活動進行中',teardown:'待清場'}[R.state];
+  const cls=R.state==='idle'?'tok':R.state==='running'?'tbusy':'tneed';return`<div class="chip ${cls}"><b>${RM.name}</b><span>${lab}</span></div>`;}).join('');}
+function ser4(){return{r4:rooms4.map(R=>({s:R.state,o:R.ord?{st:R.ord.style,ev:R.ord.event,px:R.ord.pax,gt:R.ord.got,av:R.ord.av,ag:R.ord.avGot.length?R.ord.avGot:0,cf:R.ord.coffee?1:0,dl:r1(R.ord.dl),dm:r1(R.ord.dlMax)}:0,t:r1(R.t),cf:R.coffee?{due:R.coffee.due==null?-1:r1(R.coffee.due),mx:R.coffee.max||1,dn:R.coffee.done?1:0}:0}))};}
+function apply4(s){(s.r4||[]).forEach((o,i)=>{const R=rooms4[i];if(!R)return;R.state=o.s;R.t=o.t;
+  R.ord=o.o?{style:o.o.st,event:o.o.ev,pax:o.o.px,need:{...STYLES[o.o.st].need},got:Object.assign({chair:0,long:0,round:0},o.o.gt||{}),av:o.o.av||[],avGot:o.o.ag||[],coffee:!!o.o.cf,dl:o.o.dl,dlMax:o.o.dm}:null;
+  R.coffee=o.cf?{due:o.cf.due<0?null:o.cf.due,max:o.cf.mx,done:!!o.cf.dn}:null;});}
+function smooth4(){}
+
 /* ======================= LEVEL REGISTRY ======================= */
 function chips1(){return rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'&&HINT!=='hard'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');}
 function smooth1(dt){const k=Math.min(1,dt*12);G.guests.forEach(g=>{if(g.tx!=null){const mv=Math.hypot(g.tx-g.x,g.ty-g.y)>1;g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(mv)g.walk+=dt*10;}});}
@@ -1506,6 +1978,34 @@ const LV={
     <div><b>③ 落單</b><span>客人看完餐牌就幫他落單，把點菜單送到落單機。客人有 <strong>⚠ 忌口或過敏</strong>，要落「特別要求單」。</span></div>
     <div><b>④ 上菜</b><span>廚房煮好後菜會放在出菜口，核對枱號再送上。</span></div>
     <div><b>⑤ 結帳</b><span>到收銀機取帳單給客人；客人離開後收枱（髒碟放洗碗區）、到餐具架取餐具擺枱。</span></div>`}
+,
+ 3:{id:3,sub:'禮賓大混亂 · 禮賓部及行李服務',desc:'的士不停到達，行李要掛牌送上房；退房客人要寄存行李，之後憑收據取回；禮賓部還要回應交通、訂座、旅遊和本地資訊查詢！',
+   solids:SOLIDS3,bg:bg3,reset:reset3,items:items3,hint:hint3,interact:interact3,bot:bot3,itPos:itPos2,route:astar,update:update3,tick:tick3,smooth:smooth3,
+   drawUnder:drawUnder3,actors:actors3,drawOver:drawOver3,guide:guide3,chips:chips3,
+   board:'任務板 TASKS',roles:['bell','concierge'],roleName:{bell:'行李生',concierge:'禮賓員'},spawn:[[700,430],[200,380],[860,430],[180,330]],botSpawn:[200,380],
+   stats:()=>({deliver:0,store:0,ret:0,ask:0,lost:0,bad:0}),tally:[['送上房的行李','deliver'],['完成禮賓查詢','ask'],['客人投訴','bad']],
+   cnames:{tag:'掛牌',deliver:'送行李',store:'寄存',return:'交還寄存',svc:'禮賓服務',lost:'登記失物'},
+   rank:['見習行李生','行李生','禮賓員','禮賓部主管'],glow:[800,330],ser:ser3,apply:apply3,
+   cheat:'<div><b>交通</b>的士、酒店轎車、機場接送</div><div><b>訂座</b>代客預訂餐廳</div><div><b>旅遊</b>旅行團、門票、遊船</div><div><b>資訊</b>地圖、景點、路線</div>',
+   flow:`<div><b>① 掛牌</b><span>的士到達後，到行李牌架取行李牌，掛在客人的行李上（寫上房號）。</span></div>
+    <div><b>② 送房</b><span>把已掛牌的行李搭電梯送到正確的客房門口，要核對房號。</span></div>
+    <div><b>③ 寄存</b><span>退房客人要寄存行李：到房門收取，放上寄存架，記下收據號碼。</span></div>
+    <div><b>④ 取回</b><span>客人憑收據到禮賓部取行李，要從寄存架取出號碼相符的那件。</span></div>
+    <div><b>⑤ 查詢及失物</b><span>按客人需要取合適的服務卡；拾到失物要交失物登記處，不可以丟掉。</span></div>`}
+,
+ 4:{id:4,sub:'宴會大混亂 · 會議及宴會 MICE',desc:'宴會廳和會議室接連有活動。看清楚活動單，在開始前按正確款式擺好枱椅、裝好影音設備；活動中段送上茶點，完結後清場！',
+   solids:SOLIDS4,bg:bg4,reset:reset4,items:items4,hint:hint4,interact:interact4,bot:bot4,itPos:itPos2,route:astar,update:update4,tick:tick4,smooth:smooth4,
+   drawUnder:drawUnder4,actors:actors4,drawOver:drawOver4,guide:guide4,chips:chips4,
+   board:'活動狀況 EVENTS',roles:['setup','service'],roleName:{setup:'佈置',service:'宴會服務'},spawn:[[400,480],[860,480],[300,480],[1000,480]],botSpawn:[860,480],
+   stats:()=>({events:0,coffee:0,bad:0}),tally:[['準時開始的活動','events'],['準時送上茶點','coffee'],['客人投訴','bad']],
+   cnames:{furn:'搬枱椅',av:'裝設備',coffee:'送茶點',tear:'清場'},
+   rank:['見習宴會員','宴會服務員','宴會統籌','宴會部經理'],glow:[640,200],ser:ser4,apply:apply4,
+   cheat:'<div><b>劇院式</b>只排椅子</div><div><b>課室式</b>長枱＋椅</div><div><b>宴會式</b>圓枱＋椅</div><div><b>U形／會議室式</b>長枱圍坐</div>',
+   flow:`<div><b>① 活動單</b><span>宴會廳門外貼有活動單（BEO）：活動名稱、款式、人數、影音設備和茶點。</span></div>
+    <div><b>② 佈置</b><span>到家具倉搬枱椅：劇院式只要椅；課室式、U 形、會議室式用長枱；宴會式用圓枱。</span></div>
+    <div><b>③ 設備</b><span>按活動單到影音區取投影機、咪高峰或講台裝好。全部完成，活動便準時開始。</span></div>
+    <div><b>④ 茶點</b><span>活動中段到茶點車取茶點送進會場。</span></div>
+    <div><b>⑤ 清場</b><span>活動完結後清場，會場才可以接下一個活動。</span></div>`}
 };
 let L=LV[1];
 function setLevel(n,silent){
@@ -1718,7 +2218,7 @@ function loop(now){
 makeRooms();
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>{let lv=1;try{lv=+localStorage.getItem('thsgame.level')||1;}catch(e){}setLevel(lv,true);requestAnimationFrame(loop);});
 // testing hook
-window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms,NET};
+window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms,NET,lv:()=>({rooms4,bags3,desk3,tables,parties})};
 })();
 </script>
 </body>
