@@ -52,7 +52,7 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .toast em{font-style:normal;font-weight:900;margin-right:6px}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 .overlay{position:absolute;inset:0;background:rgba(7,12,20,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10}
-.overlay.hide{display:none}
+.overlay.hide,.hide-el{display:none!important}
 .panel{width:1040px;background:var(--paper);color:#1a2333;display:grid;grid-template-columns:1.05fr 1fr;box-shadow:0 30px 90px rgba(0,0,0,.5)}
 .panel .l{padding:44px 44px 40px;background:var(--ink2);color:#fff;position:relative;overflow:hidden}
 .panel .r{padding:38px 40px}
@@ -84,6 +84,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
 .flow{display:flex;flex-direction:column;gap:8px}
 .flow div{display:flex;gap:10px;font-size:14px;line-height:1.55;color:#2c3749}
 .flow div b{flex:0 0 64px;font-size:12px;letter-spacing:1px;padding-top:2px}
+.deco,.deco2{pointer-events:none}
 .deco{position:absolute;right:-40px;bottom:-40px;width:260px;height:260px;border:2px solid rgba(232,185,73,.25);transform:rotate(18deg)}
 .deco2{position:absolute;right:30px;bottom:40px;width:120px;height:120px;border:2px solid rgba(33,161,150,.35);transform:rotate(-12deg)}
 /* end screen */
@@ -114,6 +115,26 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
 #tSwap{right:190px;bottom:40px;width:76px;height:76px;background:rgba(255,255,255,.75);font-size:15px}
 #touch.duo #tSwap,#swap.hide{display:none}
 #swap{position:absolute;left:112px;bottom:22px;z-index:6;background:var(--gold);border:0;color:#1a2333;font-family:var(--font);font-size:12px;font-weight:900;padding:4px 10px;cursor:pointer}
+/* online */
+.codebox{margin:18px 0 6px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.codebox small{display:block;font-size:12px;letter-spacing:3px;color:#9fb1ca;font-weight:700}
+.codebox b{font-size:72px;font-weight:900;letter-spacing:12px;color:var(--gold);line-height:1}
+.linkrow{font-size:12px;color:#9fb1ca;word-break:break-all;margin:6px 0 18px;display:flex;gap:8px;align-items:center}
+.linkrow button{font-family:var(--font);font-size:12px;font-weight:700;border:1px solid #5a6f93;background:transparent;color:#fff;padding:3px 8px;cursor:pointer}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:12px;letter-spacing:2px;color:#9fb1ca;font-weight:700;margin-bottom:6px}
+.field input{font-family:var(--font);font-size:22px;font-weight:900;width:100%;padding:10px 12px;border:2px solid #34435e;background:#0f1826;color:#fff;outline:none;letter-spacing:2px}
+.field input:focus{border-color:var(--gold)}
+#inCode{text-transform:uppercase;letter-spacing:10px;font-size:30px}
+.netmsg{min-height:22px;font-size:14px;color:#ffb4b6;margin:14px 0 0}
+.netmsg.ok{color:#9fe8c0}
+.plist{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.pl{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #1a2333;padding:10px 12px}
+.pl i{width:18px;height:18px;flex:none}
+.pl b{font-size:17px;flex:1}
+.pl span{font-size:12px;color:#5a6577;font-weight:700}
+.pl.empty{border-style:dashed;border-color:#b9b2a3;background:transparent;color:#9a927f}
+.netnote{font-size:13px;line-height:1.75;color:#3d4a5f;margin-bottom:18px}
 #mute{position:absolute;left:22px;bottom:22px;z-index:6;background:rgba(15,24,38,.7);border:1px solid #2c3a52;color:#cfe0f5;font-family:var(--font);font-size:12px;padding:4px 8px;cursor:pointer}
 </style>
 </head>
@@ -143,7 +164,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="kicker">HKDSE 旅遊與款待 · 合作遊戲</div>
         <div class="title">真‧旅款<span>王</span></div>
         <div class="sub">酒店大混亂 · 前堂＋房務</div>
-        <p class="desc" style="margin:18px 0 20px">客人一個接一個到達，有人要入住，有人要退房，退房後的房間又要盡快執好。<br>你們要按客人的需要配對房型、給對膳食券，還要按正確次序執房。<br>分工合作，3 分鐘內爭取最高分！</p>
+        <p class="desc" style="margin:16px 0 18px">客人要入住、要退房，退房後的房間又要盡快執好。按客人需要配對房型、給對膳食券、按正確次序執房，分工合作，3 分鐘內爭取最高分！</p>
         <div class="hintsel"><small>提示程度</small><div class="seg" id="hintSeg">
           <button data-h="easy">新手<i>卡片直接寫房型和膳食內容，閃出要去的位置</i></button>
           <button data-h="normal">標準<i>只描述客人情況，自己判斷房型；有動作提示</i></button>
@@ -152,6 +173,10 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="btns">
           <button class="big" id="b1">1 人玩<small>你＋NPC 隊友</small></button>
           <button class="big alt" id="b2">2 人同機<small>同一部電腦合作</small></button>
+        </div>
+        <div class="btns" style="margin-top:12px">
+          <button class="big alt" id="bHost">連機開房<small>2–4 人各用自己的裝置</small></button>
+          <button class="big alt" id="bJoin">加入房間<small>輸入 4 位房間碼</small></button>
         </div>
         <div class="deco"></div><div class="deco2"></div>
       </div>
@@ -170,6 +195,35 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
           <div><b>④ 交還</b>把登記卡交還客人，完成入住。</div>
           <div><b>⑤ 執房</b>退房後房間變成 VD：拆床收污布草 → 鋪乾淨床單 → 補充備品。</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hide" id="netScreen">
+    <div class="panel">
+      <div class="l">
+        <div class="kicker">連機模式 · ONLINE</div>
+        <div class="title" id="netTitle" style="font-size:46px">連機開房</div>
+        <div id="netCodeWrap" class="hide-el">
+          <div class="codebox"><div><small>房間碼</small><b id="netCode">----</b></div></div>
+          <div class="linkrow"><span id="netLink"></span><button id="netCopy">複製連結</button></div>
+        </div>
+        <div id="netForm">
+          <label class="field" id="codeField"><span>房間碼</span><input id="inCode" maxlength="4" autocomplete="off" placeholder="ABCD"></label>
+          <label class="field"><span>你的名字（最多 6 字）</span><input id="inName" maxlength="6" autocomplete="off" placeholder="玩家"></label>
+        </div>
+        <div class="btns">
+          <button class="big" id="netGo">建立房間</button>
+          <button class="big alt" id="netBack">返回</button>
+        </div>
+        <p class="netmsg" id="netMsg"></p>
+        <div class="deco2"></div>
+      </div>
+      <div class="r">
+        <h3>玩家（最多 4 人）</h3>
+        <div class="plist" id="netPlayers"></div>
+        <p class="netnote">玩家 1、3 負責<b>前堂</b>，玩家 2、4 負責<b>房務</b>，但遊戲中大家都可以去任何地方幫手。<br>每部裝置都用 WASD／方向鍵移動，空白鍵／Enter 動作；手機用畫面上的搖桿。<br>提示程度跟隨房主的設定。<br><b>人越多越難</b>：3–4 人時客人來得更快、耐性更短、退房更頻密，星級門檻也更高。</p>
+        <button class="big" id="netStart" style="width:100%">開始遊戲</button>
       </div>
     </div>
   </div>
@@ -242,6 +296,7 @@ const sfx={
   bell:()=>{tone(1320,.5,'sine',.09);tone(1980,.4,'sine',.04);},
   end:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.12));}
 };
+Object.keys(sfx).forEach(k=>{if(k==='work'||k==='tick')return;const f=sfx[k];sfx[k]=()=>{emit('sfx',[k]);f();};});
 document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent='音效：'+(muted?'關':'開');e.target.blur();};
 
 /* ---------- data ---------- */
@@ -444,18 +499,26 @@ function setHint(h){HINT=h;try{localStorage.setItem('thsgame.hint',h);}catch(e){
 document.querySelectorAll('#hintSeg button').forEach(b=>b.onclick=()=>{setHint(b.dataset.h);b.blur();});
 setHint(HINT);
 
+/* ---------- difficulty by team size ---------- */
+// sp: guest spawn interval ×, pa: patience ×, oc: stay length ×, st: star thresholds
+const DIFF={1:{sp:1.35,pa:1.1,oc:1.15,st:[200,550,950]},2:{sp:1,pa:1,oc:1,st:[250,650,1100]},3:{sp:.78,pa:.88,oc:.8,st:[300,800,1300]},4:{sp:.62,pa:.78,oc:.65,st:[350,950,1500]}};
+const dif=()=>DIFF[clamp(G?G.n:2,1,4)];
+
 /* ---------- state ---------- */
 let G=null;
-function newGame(n){
+function newGame(n,on){
   makeRooms();
   const init={'1201':'VC','1202':'VC','1203':'VD','1204':'OC','1205':'VC','1206':'VD'};
   rooms.forEach(r=>{r.state=init[r.no];if(r.state==='OC')r.occ=rand(14,20);});
   SPOTS.forEach(s=>s.g=null);
   G={t:ROUND,score:0,players:[],guests:[],parts:[],floats:[],mistakes:[],stats:{in:0,clean:0,bad:0},
-     spawnIn:4,phase:'count',count:3.2,shake:0,ended:false,gid:0,n};
-  const mk=(i,role,x,y,bot)=>({id:i,role,bot,x,y,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,goal:null,goalKey:null,path:[],wait:0,rethink:0,stuck:0,lastD:1e9});
-  G.players.push(mk(0,'front',250,250,false),n===1?mk(1,'hk',900,MIDY,true):mk(1,'hk',380,250,false));G.ctrl=0;
-  document.getElementById('swap').classList.toggle('hide',n!==1);document.getElementById('touch').classList.toggle('duo',n!==1);
+     spawnIn:4,phase:'count',count:3.2,shake:0,ended:false,gid:0,n,mode:on?'online':'local',solo:!on&&n===1};
+  const mk=(i,role,x,y,bot)=>({id:i,role,bot,local:!bot,x,y,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,goal:null,goalKey:null,path:[],wait:0,rethink:0,stuck:0,lastD:1e9});
+  if(on){const POS=[[250,250],[820,MIDY],[400,250],[980,MIDY]];
+    on.slots.forEach((uid,i)=>{const p=mk(i,i%2?'hk':'front',POS[i][0],POS[i][1],false);p.uid=uid;p.name=on.names[i]||('P'+(i+1));p.local=uid===NET.uid;G.players.push(p);});
+    G.ctrl=Math.max(0,on.slots.indexOf(NET.uid));}
+  else{G.players.push(mk(0,'front',250,250,false),n===1?mk(1,'hk',900,MIDY,true):mk(1,'hk',380,250,false));G.ctrl=0;}
+  document.getElementById('swap').classList.toggle('hide',!G.solo);document.getElementById('touch').classList.toggle('duo',!G.solo);
 }
 
 /* ---------- guests ---------- */
@@ -464,7 +527,7 @@ const CLOTH=['#5b6ee1','#e06c75','#3aa675','#d19a66','#9b6bd6','#e8c547','#4aa3c
 const HAIR=['#2a1c14','#4a3020','#111','#b5853f','#6b2f1a','#d9d4cc'];
 function freeSpot(){const f=SPOTS.filter(s=>!s.g);return f.length?pick(f):null;}
 function mkGuest(kind,spot,extra){
-  const g={id:++G.gid,kind,spot,state:'walking',skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR),walk:0,patience:kind==='in'?62:48,maxP:kind==='in'?62:48,
+  const g={id:++G.gid,kind,spot,state:'walking',skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR),walk:0,patience:(kind==='in'?62:48)*dif().pa,maxP:(kind==='in'?62:48)*dif().pa,
     x:kind==='in'?ENTRANCE.x:ELEVATOR.x,y:kind==='in'?ENTRANCE.y:ELEVATOR.y,path:[],bob:Math.random()*6,mood:0,...extra};
   if(kind==='in')g.path=[{x:ENTRANCE.x,y:600},{x:spot.x,y:560},{x:spot.x,y:spot.y}];
   else g.path=[{x:90,y:540},{x:spot.x,y:spot.y}];
@@ -486,19 +549,21 @@ function leave(g,toElevator){
 /* ---------- feedback ---------- */
 const toastBox=document.getElementById('toasts');
 function toast(msg,kind='',who=null){
+  emit('toast',[msg,kind,who]);
+  if(G&&G.mode==='online'&&who!=null&&!kind.trim()&&who!==NET.mySlot)return;
   const bp=who!=null&&G&&G.players[who];if(bp&&bp.bot&&!kind.trim())return;
   while(toastBox.children.length>=3)toastBox.firstChild.remove();
   const d=document.createElement('div');d.className='toast '+kind;
-  d.innerHTML=(who!=null?`<em style="color:${PCOL[who]}">${bp&&bp.bot?'NPC':(G&&G.n===1?'你':'P'+(who+1))}</em>`:'')+msg;
+  d.innerHTML=(who!=null?`<em style="color:${PCOL[who]}">${bp&&bp.bot?'NPC':(G&&G.solo?'你':(bp&&bp.name)||'P'+(who+1))}</em>`:'')+msg;
   toastBox.appendChild(d);setTimeout(()=>d.remove(),2800);
 }
-function floatText(x,y,t,col){G.floats.push({x,y:Math.max(30,y),t,col,life:1.2});}
-function burst(x,y,cols,n=18){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(80,240);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:rand(.6,1),col:pick(cols),r:rand(2,4.5),star:Math.random()<.4});}}
-function puff(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;G.parts.push({x,y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-30,life:.6,col:'rgba(90,90,100,.6)',r:rand(5,9),smoke:true});}}
+function floatText(x,y,t,col){emit('float',[x,y,t,col]);G.floats.push({x,y:Math.max(30,y),t,col,life:1.2});}
+function burst(x,y,cols,n=18){emit('burst',[x,y,cols,n]);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(80,240);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:rand(.6,1),col:pick(cols),r:rand(2,4.5),star:Math.random()<.4});}}
+function puff(x,y){emit('puff',[x,y]);for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;G.parts.push({x,y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-30,life:.6,col:'rgba(90,90,100,.6)',r:rand(5,9),smoke:true});}}
 function addScore(v,x,y){G.score=Math.max(0,G.score+v);floatText(x,y,(v>0?'+':'')+v,v>0?'#ffd75e':'#ff6b6f');}
 function mistake(key,title,tip,x,y,pen){
   G.mistakes.push({key,title,tip});G.stats.bad++;if(pen)addScore(-pen,x,y);
-  G.shake=.25;sfx.bad();puff(x,y);
+  G.shake=.25;emit('shake',[]);sfx.bad();puff(x,y);
 }
 
 /* ---------- interactables ---------- */
@@ -583,7 +648,7 @@ function finishCheckin(p,g,card){
   if(r.type!==g.type)errs.push(['type_'+g.type,`客人要${TYPES[g.type].zh}，你給了${TYPES[r.type].zh}`,TYPES[g.type].tip]);
   if(r.state==='VD')errs.push(['dirty',`把未清潔的 ${r.no}（VD）分配給客人`,'房態 VD（Vacant Dirty）＝空房但未清潔，不可以分配給客人。只有 VC（Vacant Clean）才可以分房。']);
   if(card.meal!==g.meal)errs.push(['meal_'+g.meal,`客人要 ${MEALS[g.meal].code}，你給了「${MEALS[card.meal].label}」`,MEALS[g.meal].tip]);
-  p.hold=null;r.state='OC';r.step=0;r.keyOut=false;r.occ=rand(30,55);r.pendingOut=false;
+  p.hold=null;r.state='OC';r.step=0;r.keyOut=false;r.occ=rand(30,55)*dif().oc;r.pendingOut=false;
   G.stats.in++;
   if(!errs.length){const bonus=Math.round(50*g.patience/g.maxP);addScore(100+bonus,g.x,g.y-40);g.mood=1;sfx.good();
     burst(g.x,g.y-10,['#ffd75e','#7fe3b0','#fff','#f2994a'],26);toast(`入住完成！${r.no} ${TYPES[r.type].zh} · ${MEALS[g.meal].code}`,'good',p.id);}
@@ -593,8 +658,8 @@ function finishCheckin(p,g,card){
 function discard(p,bin){const h=p.hold;
   if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(g){g.hasCard=false;g.cardBy=null;}if(h.room)h.room.keyOut=false;toast('登記卡已丟棄，客人可以重新接待','',p.id);}
   p.hold=null;sfx.drop();puff(bin.x+bin.w/2,bin.y+bin.h/2);}
-function swapRole(){if(!G||G.n!==1||G.phase==='end')return;const a=G.players[G.ctrl];a.bot=true;a.goal=null;a.goalKey=null;a.path=[];
-  G.ctrl^=1;const b=G.players[G.ctrl];b.bot=false;b.goal=null;b.path=[];b.vx=b.vy=0;
+function swapRole(){if(!G||!G.solo||G.phase==='end')return;const a=G.players[G.ctrl];a.bot=true;a.local=false;a.goal=null;a.goalKey=null;a.path=[];
+  G.ctrl^=1;const b=G.players[G.ctrl];b.bot=false;b.local=true;b.goal=null;b.path=[];b.vx=b.vy=0;
   toast(`你現在負責：<b>${b.role==='front'?'前堂':'房務'}</b>，NPC 接手另一邊`,'good');sfx.pick();burst(b.x,b.y-20,['#fff',b.col],12);}
 
 /* ---------- input ---------- */
@@ -602,12 +667,12 @@ const keys={};
 const BIND=[{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],act:['Space','KeyE']},
             {up:['ArrowUp'],down:['ArrowDown'],left:['ArrowLeft'],right:['ArrowRight'],act:['Enter','NumpadEnter']}];
 const SOLO={up:[...BIND[0].up,...BIND[1].up],down:[...BIND[0].down,...BIND[1].down],left:[...BIND[0].left,...BIND[1].left],right:[...BIND[0].right,...BIND[1].right],act:[...BIND[0].act,...BIND[1].act]};
-function bindFor(i){return G&&G.n===1?SOLO:BIND[i];}
+function bindFor(i){return G&&(G.solo||G.mode==='online')?SOLO:BIND[i];}
 addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
   if(e.repeat){keys[e.code]=true;return;}keys[e.code]=true;
   if(!G)return;if(e.code==='Tab'){swapRole();return;}
-  G.players.forEach(p=>{if(p.bot)return;const b=bindFor(p.id);if(b.act.includes(e.code))interact(p);});
+  G.players.forEach(p=>{if(!p.local)return;const b=bindFor(p.id);if(b.act.includes(e.code))doAct(p);});
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
@@ -620,7 +685,7 @@ function stickMove(e){const t=[...e.touches].find(t=>t.target===stick||stick.con
   if(m>max){dx*=max/m;dy*=max/m;}touch.x=dx/max;touch.y=dy/max;touch.on=true;const s=170/r.width;knob.style.transform=`translate(${dx*s}px,${dy*s}px)`;e.preventDefault();}
 stick.addEventListener('touchstart',stickMove,{passive:false});stick.addEventListener('touchmove',stickMove,{passive:false});
 stick.addEventListener('touchend',()=>{touch.x=touch.y=0;touch.on=false;knob.style.transform='';});
-document.getElementById('tAct').addEventListener('touchstart',e=>{e.preventDefault();G&&interact(G.players[G.ctrl]);},{passive:false});
+document.getElementById('tAct').addEventListener('touchstart',e=>{e.preventDefault();G&&doAct(G.players[G.ctrl]);},{passive:false});
 document.getElementById('tSwap').addEventListener('touchstart',e=>{e.preventDefault();swapRole();},{passive:false});
 document.getElementById('swap').onclick=e=>{swapRole();e.target.blur();};
 
@@ -700,9 +765,25 @@ function collide(p){
     if(d<PR){if(d===0){dy=-1;dx=0;}const k=(PR-(d||0))/(d||1);p.x+=dx*k;p.y+=dy*k;}
   }
 }
+function pickTarget(p,list){
+  let best=null,bd=1e9;
+  list.forEach(it=>{const d=rectDist(p.x,p.y,it.rect);if(d>32)return;
+    const cx=it.rect.x+it.rect.w/2,cy=it.rect.y+it.rect.h/2;const fx=cx-p.x,fy=cy-p.y,fl=Math.hypot(fx,fy)||1;
+    const score=d-((fx*p.face.x+fy*p.face.y)/fl)*8;if(score<bd){bd=score;best=it;}});
+  return best;
+}
+function tickAct(p,dt){if(p.act&&p.act.done){p.act.t+=dt;if(Math.random()<dt*8)sfx.work();if(p.act.t>=p.act.dur){const f=p.act.done;p.act=null;f();}}}
 function updatePlayers(dt){
-  const list=interactables();
+  const list=interactables(),online=G.mode==='online',client=NET.role==='client';
   G.players.forEach(p=>{
+    if(online&&!p.local){
+      const k=Math.min(1,dt*15);
+      if(client){if(p.tx!=null){p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;}return;}
+      const inp=NET.inputs[p.uid];
+      if(inp){p.x+=(inp.x-p.x)*k;p.y+=(inp.y-p.y)*k;p.face={x:inp.fx||0,y:inp.fy==null?1:inp.fy};if(inp.mv)p.walk+=dt*12;else p.walk*=.8;}
+      p.target=pickTarget(p,list);
+      if(inp&&inp.a>(NET.actSeen[p.uid]||0)){NET.actSeen[p.uid]=inp.a;interact(p);}
+      tickAct(p,dt);return;}
     let mx=0,my=0;
     if(p.bot){if(G.phase==='play'){const v=botUpdate(p,dt);mx=v.mx;my=v.my;}}
     else{const b=bindFor(p.id);const down=a=>a.some(k=>keys[k]);
@@ -714,17 +795,14 @@ function updatePlayers(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     if(Math.hypot(mx,my)>.2){p.face={x:mx,y:my};p.walk+=dt*12;}else p.walk*=.8;
     collide(p);
-    // target: nearest within reach, weighted toward facing
-    let best=null,bd=1e9;
-    list.forEach(it=>{const d=rectDist(p.x,p.y,it.rect);if(d>32)return;
-      const cx=it.rect.x+it.rect.w/2,cy=it.rect.y+it.rect.h/2;const fx=cx-p.x,fy=cy-p.y,fl=Math.hypot(fx,fy)||1;
-      const score=d-((fx*p.face.x+fy*p.face.y)/fl)*8;if(score<bd){bd=score;best=it;}});
-    if(!p.bot)p.target=best;
-    if(p.act){p.act.t+=dt;if(Math.random()<dt*8)sfx.work();if(p.act.t>=p.act.dur){const f=p.act.done;p.act=null;f();}}
+    if(!p.bot)p.target=pickTarget(p,list);
+    if(!client)tickAct(p,dt);
   });
   // player-player separation
   for(let i=0;i<G.players.length;i++)for(let j=i+1;j<G.players.length;j++){const a=G.players[i],b=G.players[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-    if(d<PR*2&&d>0){const k=(PR*2-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;collide(a);collide(b);}}
+    if(d<PR*2&&d>0){const k=(PR*2-d)/2/d;
+      if(online){if(a.local){a.x-=dx*k*2;a.y-=dy*k*2;collide(a);}if(b.local){b.x+=dx*k*2;b.y+=dy*k*2;collide(b);}}
+      else{a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;collide(a);collide(b);}}}
 }
 function updateGuests(dt){
   G.guests.forEach(g=>{
@@ -746,7 +824,7 @@ function updateWorld(dt){
   G.t-=dt;
   // spawns
   G.spawnIn-=dt;
-  if(G.spawnIn<=0){const ok=spawnCheckin();const prog=1-G.t/ROUND;G.spawnIn=ok?(rand(13,18)-prog*5)*(G.n===1?1.35:1):2;}
+  if(G.spawnIn<=0){const ok=spawnCheckin();const prog=1-G.t/ROUND;G.spawnIn=ok?(rand(13,18)-prog*5)*dif().sp:2;}
   rooms.forEach(r=>{if(r.state==='OC'){r.occ-=dt;if(r.occ<=0&&!r.pendingOut){if(!spawnCheckout(r))r.occ=2;}}});
   if(G.t<=10&&Math.ceil(G.t)!==Math.ceil(G.t+dt))sfx.tick();
   if(G.t<=0){G.t=0;endGame();}
@@ -806,7 +884,7 @@ function drawPlate(r){
 function drawGuide(){
   if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
   const box=(x,y,w,h)=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();};
-  G.players.forEach(p=>{if(p.bot||!p.hold)return;const h=p.hold;
+  G.players.forEach(p=>{if(!p.local||!p.hold)return;const h=p.hold;
     if(h.kind==='card'){const g=G.guests.find(x=>x.id===h.gid);if(!g)return;
       if(!h.room)rooms.forEach((r,i)=>{if(r.type===g.type&&r.state==='VC'&&!r.keyOut)box(KEYRACK.x+6+i*45,KEYRACK.y,40,KEYRACK.h+4);});
       else if(h.meal!==g.meal)box(MEALRACK.x+6+g.meal*42,MEALRACK.y,38,MEALRACK.h+4);
@@ -892,7 +970,7 @@ function drawGuest(g){
   }
 }
 function drawHighlight(p){
-  if(p.bot)return;const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
+  if(!p.local)return;const it=p.target;if(!it||G.phase!=='play')return;const r=it.rect,c=ctx;const t=performance.now()/1000;
   c.save();c.strokeStyle=p.col;c.lineWidth=3;c.globalAlpha=.65+Math.sin(t*6)*.25;c.strokeRect(r.x-3,r.y-3,r.w+6,r.h+6);c.restore();
   if(HINT==='hard')return;const label=hintFor(p,it);if(!label)return;
   c.font=`700 12px ${FONT}`;const w=c.measureText(label).width+16;
@@ -904,9 +982,9 @@ function drawPlayer(p){
   drawPerson(p.x,p.y,{walk:p.walk,face:p.face,skin:'#f4c8a0',cloth:p.col,hair:['#2a1c14','#111','#4a3020','#2a1c14'][p.id],staff:true});
   const c=ctx;
   // name tag
-  const tag=G.n===1?(p.bot?'NPC':'你')+'·'+(p.role==='front'?'前堂':'房務'):'P'+(p.id+1);
+  const rl=p.role==='front'?'前堂':'房務';const tag=G.solo?(p.bot?'NPC':'你')+'·'+rl:G.mode==='online'?(p.name||'P'+(p.id+1))+'·'+rl:'P'+(p.id+1);
   c.font=`900 11px ${FONT}`;c.textAlign='center';const tw=c.measureText(tag).width+10;c.fillStyle=p.bot?'#5b6577':p.col;c.fillRect(p.x-tw/2,p.y-50,tw,14);c.fillStyle='#fff';c.fillText(tag,p.x,p.y-39.5);
-  if(G.n===1&&!p.bot){const bo=Math.sin(performance.now()/180)*2;c.fillStyle=p.col;c.beginPath();c.moveTo(p.x-6,p.y-56+bo);c.lineTo(p.x+6,p.y-56+bo);c.lineTo(p.x,p.y-50+bo);c.fill();}
+  if((G.solo||G.mode==='online')&&p.local){const bo=Math.sin(performance.now()/180)*2;c.fillStyle=p.col;c.beginPath();c.moveTo(p.x-6,p.y-56+bo);c.lineTo(p.x+6,p.y-56+bo);c.lineTo(p.x,p.y-50+bo);c.fill();}
   c.textAlign='left';
   if(p.hold)drawItem(p.hold,p.x,p.y-66);
   if(p.act){const k=p.act.t/p.act.dur;c.fillStyle='rgba(12,20,33,.9)';c.fillRect(p.x-26,p.y-72,52,16);c.fillStyle='#2fbf71';c.fillRect(p.x-24,p.y-70,48*k,12);
@@ -955,8 +1033,12 @@ function startGame(n){
 }
 function endGame(){
   if(G.ended)return;G.ended=true;G.phase='end';sfx.end();
-  setTimeout(()=>{
-    const sc=G.score,stars=sc>=1100?3:sc>=650?2:sc>=250?1:0;
+  if(NET.role==='host'){netSendState(true);NET.db.ref(`rooms/${NET.code}/meta`).update({ph:'end'});}
+  setTimeout(showResults,900);
+}
+function showResults(){
+  {
+    const sc=G.score,T=dif().st,stars=sc>=T[2]?3:sc>=T[1]?2:sc>=T[0]?1:0;
     $('finalScore').textContent=sc;$('rank').textContent=['見習生','前堂接待員','值班經理','酒店總經理'][stars];
     $('tIn').textContent=G.stats.in;$('tClean').textContent=G.stats.clean;$('tBad').textContent=G.stats.bad;
     const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z" fill="${on?'#e8b949':'none'}" stroke="${on?'#e8b949':'#5a6a85'}" stroke-width="1.5"/></svg>`;
@@ -964,30 +1046,208 @@ function endGame(){
     const grp={};G.mistakes.forEach(m=>{(grp[m.key]=grp[m.key]||{...m,n:0}).n++;});
     const items=Object.values(grp).sort((a,b)=>b.n-a.n);
     $('review').innerHTML=items.length?items.map(m=>`<div class="rv"><b>${m.title}<span>×${m.n}</span></b><p>${m.tip}</p></div>`).join('')
-      :'<div class="rv ok"><b>零失誤！</b><p>房型、膳食計劃和房態全部正確，你們是專業的酒店團隊。</p></div>';
+      :(G.stats.in+G.stats.clean>0?'<div class="rv ok"><b>零失誤！</b><p>房型、膳食計劃和房態全部正確，你們是專業的酒店團隊。</p></div>':'<div class="rv"><b>這局未完成任何工作</b><p>試試先到櫃枱接待客人，或者到房務執 VD 房。</p></div>');
+    const online=G.mode==='online';
+    $('again').textContent=online?(NET.role==='host'?'再玩一次（全部人）':'等待房主開始…'):'再玩一次';
+    $('again').disabled=online&&NET.role!=='host';$('again').style.opacity=$('again').disabled?.5:1;
+    $('menu').textContent=online?'離開房間':'回主畫面';
     $('endScreen').classList.remove('hide');
-  },900);
+  }
 }
 $('b1').onclick=()=>startGame(1);$('b2').onclick=()=>startGame(2);
-$('again').onclick=()=>startGame(G?G.n:1);
-$('menu').onclick=()=>{$('endScreen').classList.add('hide');$('startScreen').classList.remove('hide');G=null;makeRooms();};
+$('again').onclick=()=>{if(G&&G.mode==='online'){if(NET.role==='host')hostStartRound();return;}startGame(G?G.n:1);};
+$('menu').onclick=()=>{if(G&&G.mode==='online'){netLeave();return;}$('endScreen').classList.add('hide');$('startScreen').classList.remove('hide');G=null;makeRooms();};
+
+/* ---------- online (Firebase Realtime Database) ---------- */
+const FB_CONFIG={apiKey:"AIzaSyBb1ZiLYLcacDg2ffchWYv1fwCZlMqLSbc",authDomain:"ths-game.firebaseapp.com",databaseURL:"https://ths-game-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ths-game",storageBucket:"ths-game.firebasestorage.app",messagingSenderId:"255305653930",appId:"1:255305653930:web:93635237c7a8df409c7ad3"};
+const QS=new URLSearchParams(location.search),FAKE=QS.get('net')==='local';
+const NET={role:null,db:null,uid:null,code:null,TS:null,mySlot:0,round:0,ev:[],evId:0,lastEv:0,inputs:{},actSeen:{},actSeq:0,lastIn:'',inT:0,stT:0,subs:[],players:{},meta:null,lastTick:0};
+function emit(t,a){if(NET.role!=='host'||!G||G.mode!=='online')return;while(a.length&&a[a.length-1]===undefined)a.pop();
+  NET.ev.push({i:++NET.evId,t,a:a.map(v=>v==null?'~':v)});if(NET.ev.length>40)NET.ev.shift();}
+function doAct(p){if(NET.role==='client'){NET.actSeq++;netSendInput(true);}else interact(p);}
+function FakeDB(){ // test double: shares data between tabs via localStorage (storage events)
+  const subs=[];
+  const load=()=>{try{return JSON.parse(localStorage.getItem('ths-fakedb')||'{}')}catch(e){return{}}};
+  const parts=p=>p.split('/').filter(Boolean),get=(t,p)=>parts(p).reduce((o,k)=>o==null?undefined:o[k],t);
+  const fix=v=>v===undefined?null:JSON.parse(JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&x['.sv']?Date.now():x));
+  const put=(t,p,v)=>{const ks=parts(p);let o=t;for(let i=0;i<ks.length-1;i++){if(!o[ks[i]]||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}const k=ks[ks.length-1];if(v==null)delete o[k];else o[k]=v;};
+  const sn=v=>({val:()=>v===undefined?null:JSON.parse(JSON.stringify(v)),exists:()=>v!=null});
+  const notify=()=>{const t=load();subs.slice().forEach(s=>{const v=get(t,s.p),j=JSON.stringify(v);if(j!==s.last){s.last=j;s.cb(sn(v));}});};
+  addEventListener('storage',e=>{if(e.key==='ths-fakedb')notify();});
+  const write=fn=>{const t=load();fn(t);localStorage.setItem('ths-fakedb',JSON.stringify(t));setTimeout(notify,0);return Promise.resolve();};
+  const od={remove(){},set(){},update(){},cancel(){}};
+  return{TS:{'.sv':'timestamp'},ref(p){return{
+    set:v=>write(t=>put(t,p,fix(v))),update:o=>write(t=>{for(const k in o)put(t,p+'/'+k,fix(o[k]));}),remove:()=>write(t=>put(t,p,null)),
+    once:()=>Promise.resolve(sn(get(load(),p))),
+    on:(e,cb)=>{const s={p,cb};subs.push(s);setTimeout(()=>{const v=get(load(),p);s.last=JSON.stringify(v);cb(sn(v));},0);return cb;},
+    off:(e,cb)=>{for(let i=subs.length-1;i>=0;i--)if(subs[i].p===p&&(!cb||subs[i].cb===cb))subs.splice(i,1);},
+    onDisconnect:()=>od}}};
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('無法載入 '+src));document.head.appendChild(s);});}
+async function netInit(){
+  if(NET.db)return;
+  if(FAKE){NET.db=FakeDB();NET.TS=NET.db.TS;NET.uid='u'+Math.random().toString(36).slice(2,9);return;}
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  if(!window.firebase){await loadScript(base+'firebase-app-compat.js');await loadScript(base+'firebase-auth-compat.js');await loadScript(base+'firebase-database-compat.js');}
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  const cred=await firebase.auth().signInAnonymously();NET.uid=cred.user.uid;NET.db=firebase.database();NET.TS=firebase.database.ServerValue.TIMESTAMP;
+}
+const R_=p=>NET.db.ref(`rooms/${NET.code}${p?'/'+p:''}`);
+function listen(path,cb){const ref=R_(path);const f=ref.on('value',s=>cb(s.val()));NET.subs.push({ref,f});}
+function unlistenAll(){NET.subs.forEach(({ref,f})=>ref.off('value',f));NET.subs=[];}
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+function serHold(h){return h?{k:h.kind,g:h.gid||0,r:h.room?h.room.no:0,m:h.meal==null?-1:h.meal}:0;}
+function deHold(o){if(!o)return null;const h={kind:o.k};if(o.k==='card'){h.gid=o.g;h.room=o.r?rooms.find(r=>r.no===o.r):null;h.meal=o.m<0?null:o.m;}return h;}
+function snapshot(){return{rd:NET.round,t:r2(G.t),sc:G.score,ph:G.phase,cn:r2(G.count),st:G.stats,
+  p:G.players.map(p=>({x:r1(p.x),y:r1(p.y),fx:r2(p.face.x),fy:r2(p.face.y),w:r1(p.walk%62.8),h:serHold(p.hold),a:p.act?{t:r2(p.act.t),d:p.act.dur,l:p.act.label}:0})),
+  g:G.guests.map(g=>({i:g.id,k:g.kind,x:r1(g.x),y:r1(g.y),s:g.state,pa:r1(g.patience),mp:g.maxP,sk:g.skin,cl:g.cloth,h:g.hair,ty:g.type||0,d:g.desc||0,m:g.meal==null?-1:g.meal,
+    hc:g.hasCard?1:0,cb:g.cardBy==null?-1:g.cardBy,r:g.room?g.room.no:0,mo:g.mood,sp:g.spot?SPOTS.indexOf(g.spot):-1,px:g.path[0]?r1(g.path[0].x):0,py:g.path[0]?r1(g.path[0].y):0})),
+  r:rooms.map(r=>[r.state,r.step,r.keyOut?1:0]),ev:NET.ev.slice(),mi:G.phase==='end'?G.mistakes.map(m=>[m.key,m.title,m.tip]):0};}
+function netSendState(force){const now=performance.now();if(!force&&now-NET.stT<80)return;NET.stT=now;R_('state').set(snapshot());}
+function netSendInput(force){const p=G&&G.players[NET.mySlot];if(!p)return;const now=performance.now();if(!force&&now-NET.inT<66)return;
+  const o={x:Math.round(p.x),y:Math.round(p.y),fx:r2(p.face.x),fy:r2(p.face.y),mv:Math.hypot(p.vx,p.vy)>25?1:0,a:NET.actSeq};
+  const j=JSON.stringify(o);if(!force&&j===NET.lastIn)return;NET.inT=now;NET.lastIn=j;NET.db.ref(`rooms/${NET.code}/inputs/${NET.uid}`).set(o);}
+function netTick(){if(!G||G.mode!=='online')return;if(NET.role==='host')netSendState(false);else if(NET.role==='client'&&G.phase!=='end')netSendInput(false);}
+function applySnap(s){
+  if(!s||!G||G.mode!=='online'||s.rd!==NET.round)return;
+  G.t=s.t;G.score=s.sc;G.stats=s.st||{in:0,clean:0,bad:0};G.count=s.cn;
+  if(s.ph!=='end')G.phase=s.ph;
+  (s.p||[]).forEach((a,i)=>{const p=G.players[i];if(!p)return;
+    if(!p.local){p.tx=a.x;p.ty=a.y;p.face={x:a.fx,y:a.fy};p.walk=a.w;}
+    p.hold=deHold(a.h);p.act=a.a?{t:a.a.t,dur:a.a.d,label:a.a.l}:null;});
+  const old=new Map(G.guests.map(g=>[g.id,g]));SPOTS.forEach(sp=>sp.g=null);
+  G.guests=(s.g||[]).map(o=>{const g=old.get(o.i)||{x:o.x,y:o.y,walk:0};
+    Object.assign(g,{id:o.i,kind:o.k,tx:o.x,ty:o.y,state:o.s,patience:o.pa,maxP:o.mp,skin:o.sk,cloth:o.cl,hair:o.h,type:o.ty||undefined,desc:o.d||'',meal:o.m<0?null:o.m,
+      hasCard:!!o.hc,cardBy:o.cb<0?null:o.cb,room:o.r?rooms.find(r=>r.no===o.r):null,mood:o.mo,spot:o.sp>=0?SPOTS[o.sp]:null,path:o.s!=='waiting'&&(o.px||o.py)?[{x:o.px,y:o.py}]:[]});
+    if(g.spot)g.spot.g=g;return g;});
+  (s.r||[]).forEach((a,i)=>{if(rooms[i]){rooms[i].state=a[0];rooms[i].step=a[1];rooms[i].keyOut=!!a[2];}});
+  (s.ev||[]).forEach(e=>{if(e.i<=NET.lastEv)return;NET.lastEv=e.i;const a=(e.a||[]).map(v=>v==='~'?null:v);
+    switch(e.t){case'toast':toast(...a);break;case'float':floatText(...a);break;case'burst':burst(...a);break;case'puff':puff(...a);break;
+      case'sfx':if(sfx[a[0]])sfx[a[0]]();break;case'shake':G.shake=.25;break;}});
+  if(s.ph==='end'&&!G.ended){G.ended=true;G.phase='end';G.mistakes=(s.mi||[]).map(m=>({key:m[0],title:m[1],tip:m[2]}));sfx.end();setTimeout(showResults,900);}
+}
+/* ----- lobby UI ----- */
+let netView=null;
+function myName(){const v=$('inName').value.trim().slice(0,6)||'玩家';try{localStorage.setItem('thsgame.name',v);}catch(e){}return v;}
+try{$('inName').value=localStorage.getItem('thsgame.name')||'';}catch(e){}
+function netMsg(t,ok){$('netMsg').textContent=t||'';$('netMsg').classList.toggle('ok',!!ok);}
+function showNet(view){
+  netView=view;['startScreen','endScreen'].forEach(id=>$(id).classList.add('hide'));$('netScreen').classList.remove('hide');
+  const setup=view==='host-setup'||view==='join-setup',host=view.startsWith('host');
+  $('netTitle').textContent={'host-setup':'連機開房','join-setup':'加入房間','host-lobby':'等候玩家','client-lobby':'已加入房間'}[view];
+  $('netForm').classList.toggle('hide-el',!setup);$('codeField').classList.toggle('hide-el',view!=='join-setup');
+  $('netCodeWrap').classList.toggle('hide-el',setup);
+  $('netGo').classList.toggle('hide-el',!setup);$('netGo').textContent=view==='host-setup'?'建立房間':'加入';
+  $('netBack').textContent=setup?'返回':'離開房間';
+  $('netStart').classList.toggle('hide-el',view!=='host-lobby');
+  if(setup){$('netPlayers').innerHTML=[0,1,2,3].map(i=>`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>玩家 ${i+1}</b><span>${i%2?'房務':'前堂'}</span></div>`).join('');netMsg('');}
+  if(!setup){$('netCode').textContent=NET.code;const url=location.origin+location.pathname+'?room='+NET.code+(FAKE?'&net=local':'');$('netLink').textContent=url;$('netLink').dataset.url=url;
+    netMsg(host?'把房間碼或連結給同學，人齊就可以開始。':'等待房主開始遊戲…',true);}
+  setTimeout(()=>{const f=view==='join-setup'&&!$('inCode').value?$('inCode'):setup?$('inName'):null;f&&f.focus();},50);
+}
+function renderPlayers(){
+  const list=Object.entries(NET.players||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+  $('netPlayers').innerHTML=[0,1,2,3].map(i=>{const e=list[i];
+    return e?`<div class="pl"><i style="background:${PCOL[i]}"></i><b></b><span>${i%2?'房務':'前堂'}${e[0]===NET.meta?.host?' · 房主':''}${e[0]===NET.uid?' · 你':''}</span></div>`
+      :`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>等待加入…</b><span>${i%2?'房務':'前堂'}</span></div>`;}).join('');
+  [...$('netPlayers').querySelectorAll('.pl:not(.empty) b')].forEach((b,i)=>b.textContent=list[i][1].n||'玩家');
+  if(list.length>4)netMsg(`已有 ${list.length} 人，只有最早加入的 4 人可以玩這一局。`);
+}
+function genCode(){const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=C[Math.floor(Math.random()*C.length)];return s;}
+async function hostCreate(){
+  netMsg('連線中…',true);$('netGo').disabled=true;
+  try{await netInit();
+    let code;for(let k=0;k<6;k++){code=genCode();const ex=await NET.db.ref(`rooms/${code}/meta`).once('value');if(!ex.exists())break;}
+    NET.code=code;NET.role='host';NET.round=0;
+    await R_('meta').set({host:NET.uid,ph:'lobby',hint:HINT,round:0,at:NET.TS});
+    await R_(`players/${NET.uid}`).set({n:myName(),at:NET.TS});
+    NET.db.ref(`rooms/${code}`).onDisconnect().remove();
+    listen('players',v=>{NET.players=v||{};renderPlayers();});
+    listen('inputs',v=>{NET.inputs=v||{};});
+    NET.meta={host:NET.uid};showNet('host-lobby');
+  }catch(e){netMsg('連線失敗：'+(e.message||e));console.error(e);}
+  $('netGo').disabled=false;
+}
+async function clientJoin(){
+  const code=$('inCode').value.trim().toUpperCase();if(code.length!==4){netMsg('請輸入 4 位房間碼');return;}
+  netMsg('連線中…',true);$('netGo').disabled=true;
+  try{await netInit();
+    const m=(await NET.db.ref(`rooms/${code}/meta`).once('value')).val();
+    if(!m){netMsg('找不到這個房間，請檢查房間碼');$('netGo').disabled=false;return;}
+    const pl=(await NET.db.ref(`rooms/${code}/players`).once('value')).val()||{};
+    if(Object.keys(pl).length>=4&&!pl[NET.uid]){netMsg('房間已滿（最多 4 人）');$('netGo').disabled=false;return;}
+    NET.code=code;NET.role='client';NET.round=-1;NET.lastEv=0;
+    await R_(`players/${NET.uid}`).set({n:myName(),at:NET.TS});
+    NET.db.ref(`rooms/${code}/players/${NET.uid}`).onDisconnect().remove();
+    NET.db.ref(`rooms/${code}/inputs/${NET.uid}`).onDisconnect().remove();
+    listen('players',v=>{NET.players=v||{};renderPlayers();});
+    listen('state',applySnap);
+    listen('meta',m=>{
+      if(!m){if(NET.role==='client'){netReset();toast('房主已關閉房間','bad');}return;}
+      NET.meta=m;renderPlayers();
+      if(m.ph==='play'&&m.round!==NET.round){if(m.slots&&m.slots.includes(NET.uid))startOnline(m);else netMsg('遊戲進行中，下一局開始時會自動加入。',true);}});
+    showNet('client-lobby');
+  }catch(e){netMsg('連線失敗：'+(e.message||e));console.error(e);}
+  $('netGo').disabled=false;
+}
+function hostStartRound(){
+  const list=Object.entries(NET.players||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).slice(0,4);
+  if(!list.length)return;
+  const m={host:NET.uid,ph:'play',hint:HINT,round:NET.round+1,slots:list.map(e=>e[0]),names:list.map(e=>e[1].n||'玩家')};
+  NET.ev=[];R_('meta').update({ph:'play',hint:HINT,round:m.round,slots:m.slots,names:m.names});startOnline(m);
+}
+function startOnline(m){
+  NET.round=m.round;
+  if(m.hint&&NET.role==='client')HINT=m.hint;
+  if(!m.slots.includes(NET.uid)){netMsg('這一局已滿 4 人，請等下一局。');return;}
+  NET.mySlot=m.slots.indexOf(NET.uid);NET.actSeq=NET.actSeq||0;NET.lastIn='';NET.lastTick=0;
+  newGame(m.slots.length,{slots:m.slots,names:m.names});
+  if(NET.role==='host')m.slots.forEach(u=>{NET.actSeen[u]=(NET.inputs[u]&&NET.inputs[u].a)||0;});
+  ['startScreen','endScreen','netScreen'].forEach(id=>$(id).classList.add('hide'));toastBox.innerHTML='';
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
+}
+function netReset(){
+  unlistenAll();NET.role=null;NET.code=null;NET.players={};NET.meta=null;NET.ev=[];NET.inputs={};
+  G=null;makeRooms();['endScreen','netScreen'].forEach(id=>$(id).classList.add('hide'));$('startScreen').classList.remove('hide');setHint((()=>{try{return localStorage.getItem('thsgame.hint')||'normal'}catch(e){return'normal'}})());
+}
+function netLeave(){
+  if(!NET.db||!NET.code){netReset();return;}
+  try{if(NET.role==='host')NET.db.ref(`rooms/${NET.code}`).remove();
+    else{R_(`players/${NET.uid}`).remove();R_(`inputs/${NET.uid}`).remove();}}catch(e){}
+  netReset();
+}
+$('bHost').onclick=()=>showNet('host-setup');
+$('bJoin').onclick=()=>showNet('join-setup');
+$('netGo').onclick=()=>netView==='host-setup'?hostCreate():clientJoin();
+$('netBack').onclick=()=>{if(netView==='host-setup'||netView==='join-setup'){$('netScreen').classList.add('hide');$('startScreen').classList.remove('hide');}else netLeave();};
+$('netStart').onclick=()=>hostStartRound();
+$('netCopy').onclick=e=>{const u=$('netLink').dataset.url;try{navigator.clipboard.writeText(u).then(()=>{e.target.textContent='已複製';setTimeout(()=>e.target.textContent='複製連結',1500);});}catch(err){}};
+['inCode','inName'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('netGo').click();}));
+$('inCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+if(QS.get('room')){$('inCode').value=QS.get('room').toUpperCase().slice(0,4);showNet('join-setup');}
 
 /* ---------- loop ---------- */
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G){
-    if(G.phase==='count'){const before=Math.ceil(G.count);G.count-=dt;const after=Math.ceil(G.count);
-      if(G.count<=0){G.phase='play';countEl.textContent='';sfx.bell();toast('開始營業！留意櫃枱的客人','good');}
-      else{countEl.textContent=after>3?'':after;if(after!==before&&after>0)sfx.tick();}}
-    updatePlayers(dt);updateGuests(dt);updateWorld(dt);updateFx(dt);hud();
+    const client=NET.role==='client';
+    if(G.phase==='count'){const before=Math.ceil(G.count);if(!client)G.count-=dt;const after=Math.ceil(G.count);
+      if(G.count<=0&&!client){G.phase='play';countEl.textContent='';sfx.bell();toast(G.n>=3?`開始營業！${G.n} 人團隊：客人更多、耐性更短`:'開始營業！留意櫃枱的客人','good');}
+      else{countEl.textContent=after>3||after<=0?'':after;if(after!==before&&after>0)sfx.tick();}}
+    else if(countEl.textContent)countEl.textContent='';
+    updatePlayers(dt);
+    if(client){const k=Math.min(1,dt*12);G.guests.forEach(g=>{if(g.tx!=null){const mv=Math.hypot(g.tx-g.x,g.ty-g.y)>1;g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(mv)g.walk+=dt*10;}});
+      if(G.phase==='play'&&G.t<=10&&Math.ceil(G.t)!==NET.lastTick){NET.lastTick=Math.ceil(G.t);sfx.tick();}}
+    else{updateGuests(dt);updateWorld(dt);}
+    updateFx(dt);hud();netTick(now);
   }
   render();requestAnimationFrame(loop);
 }
 makeRooms();
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>{buildBG();requestAnimationFrame(loop);});
 // testing hook
-window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms};
+window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms,NET};
 })();
 </script>
 </body>
