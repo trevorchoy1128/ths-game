@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>真‧旅款王：酒店大混亂</title>
+<script src="qrcode.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -15,8 +16,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:var(--font);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:1280px;height:720px;transform-origin:center center;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#wrap{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;flex:none;transform-origin:50% 50%;-webkit-transform-origin:50% 50%;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #hud{position:absolute;left:0;top:0;width:1280px;height:80px;background:linear-gradient(#131e30,#0e1724);border-bottom:2px solid #2c3a52;display:flex;align-items:center;padding:0 20px;gap:18px}
 #game{position:absolute;left:0;top:80px;width:1280px;height:640px;display:block}
 .brand{display:flex;flex-direction:column;line-height:1.05;min-width:150px}
@@ -39,6 +40,7 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .chip{flex:1;min-width:0;height:36px;background:#1d2a40;border-top:3px solid #555;display:flex;flex-direction:column;justify-content:center;padding:0 7px;line-height:1.15}
 .chip b{font-size:13px;font-weight:700}
 .chip span{font-size:11px;color:#b9c6da;white-space:nowrap;overflow:hidden}
+.chip.tok{border-color:#2fbf71}.chip.tbusy{border-color:#3b82f6}.chip.tneed{border-color:var(--red)}
 .chip.VC{border-color:#2fbf71}.chip.VD{border-color:var(--red)}.chip.OC{border-color:#8796ad}
 .chip.VD b::after{content:" VD";color:#ff8a8d}.chip.VC b::after{content:" VC";color:#6fe3a2}.chip.OC b::after{content:" OC";color:#b4c0d3}
 .stats{display:flex;gap:14px;padding-left:16px;border-left:1px solid var(--line)}
@@ -68,9 +70,11 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .sub{font-size:24px;font-weight:700;color:#cfe0f5;letter-spacing:2px}
 .desc{font-size:15px;line-height:1.75;color:#b9c8dc;margin:22px 0 26px}
 .btns{display:flex;gap:12px}
-.hintsel{margin:-6px 0 22px}
+.hintsel{margin:0 0 16px}
 .hintsel small{display:block;font-size:12px;letter-spacing:3px;color:#9fb1ca;margin-bottom:8px;font-weight:700}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hintsel{margin:-2px 0 16px}
 .seg button{font-family:var(--font);text-align:left;background:rgba(255,255,255,.05);border:2px solid #34435e;color:#fff;padding:9px 11px;cursor:pointer;font-size:16px;font-weight:900;transition:border-color .15s,background .15s}
 .seg button i{display:block;font-style:normal;font-size:11px;font-weight:500;color:#9fb1ca;line-height:1.45;margin-top:3px}
 .seg button:hover{border-color:#5a6f93}
@@ -133,8 +137,11 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
 #touch.duo #tSwap,#swap.hide{display:none}
 #swap{position:absolute;left:112px;bottom:22px;z-index:6;background:var(--gold);border:0;color:#1a2333;font-family:var(--font);font-size:12px;font-weight:900;padding:4px 10px;cursor:pointer}
 /* online */
-.codebox{margin:18px 0 6px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.codebox{margin:14px 0 6px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .codebox small{display:block;font-size:12px;letter-spacing:3px;color:#9fb1ca;font-weight:700}
+.qr{margin:0;background:#fff;padding:6px 6px 4px;display:flex;flex-direction:column;align-items:center}
+.qr canvas{width:132px;height:132px;display:block;image-rendering:pixelated}
+.qr figcaption{font-size:11px;font-weight:700;color:#1a2333;margin-top:2px;letter-spacing:1px}
 .codebox b{font-size:72px;font-weight:900;letter-spacing:12px;color:var(--gold);line-height:1}
 .linkrow{font-size:12px;color:#9fb1ca;word-break:break-all;margin:6px 0 18px;display:flex;gap:8px;align-items:center}
 .linkrow button{font-family:var(--font);font-size:12px;font-weight:700;border:1px solid #5a6f93;background:transparent;color:#fff;padding:3px 8px;cursor:pointer}
@@ -152,16 +159,19 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
 .pl span{font-size:12px;color:#5a6577;font-weight:700}
 .pl.empty{border-style:dashed;border-color:#b9b2a3;background:transparent;color:#9a927f}
 .netnote{font-size:13px;line-height:1.75;color:#3d4a5f;margin-bottom:18px}
+#rotate{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#1a2333;font-weight:900;font-size:16px;padding:10px 18px;z-index:20;white-space:nowrap}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:block}}
 #mute{position:absolute;left:22px;bottom:22px;z-index:6;background:rgba(15,24,38,.7);border:1px solid #2c3a52;color:#cfe0f5;font-family:var(--font);font-size:12px;padding:4px 8px;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="rotate">把裝置打橫，畫面會更大</div>
 <div id="wrap"><div id="stage">
   <div id="hud">
     <div class="brand"><b>真‧旅款<span>王</span></b><small>酒店大混亂</small></div>
     <div class="score"><small>分數</small><b id="score">0</b></div>
     <div class="timer" id="timerBox"><b id="timer">3:00</b><div class="bar"><i id="timebar"></i></div></div>
-    <div class="board"><small>房態表 ROOM STATUS</small><div class="chips" id="chips"></div></div>
+    <div class="board"><small id="boardTitle">房態表 ROOM STATUS</small><div class="chips" id="chips"></div></div>
     <div class="stats" id="pstats"></div>
   </div>
   <canvas id="game" width="1280" height="640"></canvas>
@@ -176,11 +186,15 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
       <div class="l">
         <div class="kicker">HKDSE 旅遊與款待 · 合作遊戲</div>
         <div class="title">真‧旅款<span>王</span></div>
-        <div class="sub">酒店大混亂 · 前堂＋房務</div>
-        <p class="desc" style="margin:16px 0 18px">客人要入住、要退房，退房後的房間又要盡快執好。按客人需要配對房型、給對膳食券、按正確次序執房，分工合作，3 分鐘內爭取最高分！</p>
+        <div class="sub" id="subTitle">酒店大混亂 · 前堂＋房務</div>
+        <p class="desc" style="margin:12px 0 14px" id="lvDesc"></p>
+        <div class="hintsel"><small>關卡（可自由選擇）</small><div class="seg seg2" id="lvSeg">
+          <button data-l="1">第一關 · 酒店<i>前堂＋房務：房型、膳食計劃、房態、執房次序</i></button>
+          <button data-l="2">第二關 · 餐廳<i>F&amp;B：帶位、落單、特別飲食要求、上菜、收枱擺枱</i></button>
+        </div></div>
         <div class="hintsel"><small>提示程度</small><div class="seg" id="hintSeg">
-          <button data-h="easy">新手<i>卡片直接寫房型和膳食內容，閃出要去的位置</i></button>
-          <button data-h="normal">標準<i>只描述客人情況，自己判斷房型；有動作提示</i></button>
+          <button data-h="easy">新手<i>卡片直接寫出答案提示，閃出要去的位置</i></button>
+          <button data-h="normal">標準<i>只描述客人情況，要自己判斷；有動作提示</i></button>
           <button data-h="hard">專家<i>沒有動作提示，錯了只在覆盤才解釋</i></button>
         </div></div>
         <div class="btns">
@@ -199,9 +213,9 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
           <div class="kcard"><b><i style="background:#f2994a"></i>玩家 1</b><p>移動 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>動作 <kbd>空白鍵</kbd> 或 <kbd>E</kbd><br>切換角色 <kbd>Tab</kbd>（1 人模式）</p></div>
           <div class="kcard"><b><i style="background:#3b82f6"></i>玩家 2</b><p>移動 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><br>動作 <kbd>Enter</kbd><br>拿錯東西：丟進<b style="display:inline">垃圾桶</b></p></div>
         </div>
-        <p style="font-size:13px;line-height:1.7;color:#3d4a5f;margin:-10px 0 18px">1 人模式：你負責一邊，NPC 隊友負責另一邊，隨時按 <kbd>Tab</kbd> 切換做前堂或房務。</p>
+        <p style="font-size:13px;line-height:1.7;color:#3d4a5f;margin:-10px 0 18px">1 人模式：你負責一個崗位，NPC 隊友負責另一個，隨時按 <kbd>Tab</kbd> 切換角色。</p>
         <h3>工作流程</h3>
-        <div class="flow">
+        <div class="flow" id="flow">
           <div><b>① 接待</b>在櫃枱接待客人，取得登記卡，看清楚客人需要甚麼房型和膳食。</div>
           <div><b>② 配房</b><span>到房卡架取房卡。只可以分配 <strong>VC（空房已清潔）</strong> 的房間。</span></div>
           <div><b>③ 膳食</b>到膳食券架選對膳食計劃：EP／CP／MAP／AP 各包甚麼？</div>
@@ -218,7 +232,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="kicker">連機模式 · ONLINE</div>
         <div class="title" id="netTitle" style="font-size:46px">連機開房</div>
         <div id="netCodeWrap" class="hide-el">
-          <div class="codebox"><div><small>房間碼</small><b id="netCode">----</b></div></div>
+          <div class="codebox"><div><small>房間碼</small><b id="netCode">----</b></div><figure class="qr" id="qrWrap"><canvas id="netQR" width="264" height="264"></canvas><figcaption>手機掃描加入</figcaption></figure></div>
           <div class="linkrow"><span id="netLink"></span><button id="netCopy">複製連結</button></div>
         </div>
         <div id="netForm">
@@ -235,7 +249,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
       <div class="r">
         <h3>玩家（最多 4 人）</h3>
         <div class="plist" id="netPlayers"></div>
-        <p class="netnote">玩家 1、3 負責<b>前堂</b>，玩家 2、4 負責<b>房務</b>，但遊戲中大家都可以去任何地方幫手。<br>每部裝置都用 WASD／方向鍵移動，空白鍵／Enter 動作；手機用畫面上的搖桿。<br>提示程度跟隨房主的設定。<br><b>人越多越難</b>：3–4 人時客人來得更快、耐性更短、退房更頻密，星級門檻也更高。</p>
+        <p class="netnote"><span id="netRoles">玩家 1、3 負責<b>前堂</b>，玩家 2、4 負責<b>房務</b></span>，但遊戲中大家都可以去任何地方幫手。<br>每部裝置都用 WASD／方向鍵移動，空白鍵／Enter 動作；手機用畫面上的搖桿。<br>提示程度跟隨房主的設定。<br><b>人越多越難</b>：3–4 人時客人來得更快、耐性更短、退房更頻密，星級門檻也更高。</p>
         <button class="big" id="netStart" style="width:100%">開始遊戲</button>
       </div>
     </div>
@@ -248,11 +262,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
         <div class="stars" id="stars"></div>
         <div class="final" id="finalScore">0</div>
         <div class="sub" id="rank" style="margin-top:8px">見習生</div>
-        <div class="tally">
-          <div><small>成功入住</small><b id="tIn">0</b></div>
-          <div><small>完成執房</small><b id="tClean">0</b></div>
-          <div><small>客人投訴</small><b id="tBad">0</b></div>
-        </div>
+        <div class="tally" id="tally"></div>
         <div class="ctitle">個人貢獻值</div>
         <div class="contrib" id="contrib"></div>
         <div class="btns">
@@ -264,12 +274,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
       <div class="r">
         <h3>覆盤：做錯了甚麼？</h3>
         <div class="review" id="review"></div>
-        <div class="cheat">
-          <div><b>EP</b>只包住宿</div>
-          <div><b>CP</b>住宿＋早餐</div>
-          <div><b>MAP</b>住宿＋早餐＋晚餐</div>
-          <div><b>AP</b>住宿＋三餐</div>
-        </div>
+        <div class="cheat" id="cheat"></div>
       </div>
     </div>
   </div>
@@ -286,8 +291,9 @@ cv.width=W*DPR;cv.height=H*DPR;
 
 /* ---------- scaling ---------- */
 const stage=document.getElementById('stage');
-function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`;}
-addEventListener('resize',fit);fit();
+function fit(){const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight,s=Math.min(w/1280,h/720);
+  const t=`translate(-50%,-50%) scale(${s})`;stage.style.webkitTransform=t;stage.style.transform=t;window.scrollTo(0,0);}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 
 /* ---------- utils ---------- */
 const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -361,6 +367,7 @@ const CART={x:HX1-62,y:290,w:56,h:60,name:'布草車'};
 const TRASH_F={x:20,y:18,w:38,h:38,name:'垃圾桶'},TRASH_H={x:598,y:340,w:36,h:36,name:'垃圾桶'};
 const MIDY=(CORR_Y0+CORR_Y1)/2;
 [CHUTE,SHELF,CART,TRASH_F,TRASH_H].forEach(o=>S(o.x,o.y,o.w,o.h));
+const SOLIDS1=solids.splice(0);solids.push(...SOLIDS1);
 
 const ROOMDEF=[['1201','single',0,true],['1202','twin',1,true],['1203','double',2,true],['1204','double',0,false],['1205','twin',1,false],['1206','suite',2,false]];
 const ACCENTS=['#21a196','#8b6cf0','#e5484d','#f2994a','#3b82f6','#e8b949'];
@@ -381,9 +388,8 @@ function makeRooms(){
 
 /* ---------- static background (pre-rendered) ---------- */
 let bg=null;
-function buildBG(){
-  bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;
-  const c=bg.getContext('2d');c.scale(DPR,DPR);const R=mulberry(7);
+function buildBG(){bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const c=bg.getContext('2d');c.scale(DPR,DPR);L.bg(c);}
+function bg1(c){const R=mulberry(7);
   // ---- staff area: wood floor
   c.fillStyle='#b98c5f';c.fillRect(0,0,PART_X,COUNTER.y);
   for(let y=WALL;y<COUNTER.y;y+=22){
@@ -521,19 +527,23 @@ const dif=()=>DIFF[clamp(G?G.n:2,1,4)];
 
 /* ---------- state ---------- */
 let G=null;
-function newGame(n,on){
+function reset1(){
   makeRooms();
   const init={'1201':'VC','1202':'VC','1203':'VD','1204':'OC','1205':'VC','1206':'VD'};
   rooms.forEach(r=>{r.state=init[r.no];if(r.state==='OC')r.occ=rand(14,20);});
   SPOTS.forEach(s=>s.g=null);
-  G={t:ROUND,score:0,players:[],guests:[],parts:[],floats:[],mistakes:[],stats:{in:0,clean:0,bad:0},
+}
+function newGame(n,on){
+  G={t:ROUND,score:0,players:[],guests:[],parts:[],floats:[],mistakes:[],stats:L.stats(),level:L.id,
      spawnIn:4,phase:'count',count:3.2,shake:0,ended:false,gid:0,n,mode:on?'online':'local',solo:!on&&n===1};
+  L.reset();
   const mk=(i,role,x,y,bot)=>({id:i,role,bot,local:!bot,x,y,vx:0,vy:0,face:{x:0,y:1},walk:0,col:PCOL[i],hold:null,act:null,target:null,goal:null,goalKey:null,path:[],wait:0,rethink:0,stuck:0,lastD:1e9});
-  if(on){const POS=[[250,250],[820,MIDY],[400,250],[980,MIDY]];
-    on.slots.forEach((uid,i)=>{const p=mk(i,i%2?'hk':'front',POS[i][0],POS[i][1],false);p.uid=uid;p.name=on.names[i]||('P'+(i+1));p.local=uid===NET.uid;G.players.push(p);});
+  const POS=L.spawn,RO=L.roles;
+  if(on){
+    on.slots.forEach((uid,i)=>{const p=mk(i,RO[i%2],POS[i][0],POS[i][1],false);p.uid=uid;p.name=on.names[i]||('P'+(i+1));p.local=uid===NET.uid;G.players.push(p);});
     G.ctrl=Math.max(0,on.slots.indexOf(NET.uid));}
-  else{G.players.push(mk(0,'front',250,250,false),n===1?mk(1,'hk',900,MIDY,true):mk(1,'hk',380,250,false));G.ctrl=0;}
-  G.contrib=G.players.map(()=>({pts:0,in:0,out:0,clean:0,steps:0,bad:0}));
+  else{G.players.push(mk(0,RO[0],POS[0][0],POS[0][1],false),n===1?mk(1,RO[1],L.botSpawn[0],L.botSpawn[1],true):mk(1,RO[1],POS[2][0],POS[2][1],false));G.ctrl=0;}
+  G.contrib=G.players.map(()=>({pts:0,bad:0,c:{}}));
   document.getElementById('swap').classList.toggle('hide',!G.solo);document.getElementById('touch').classList.toggle('duo',!G.solo);
 }
 
@@ -576,7 +586,7 @@ function toast(msg,kind='',who=null){
 function floatText(x,y,t,col){emit('float',[x,y,t,col]);G.floats.push({x,y:Math.max(30,y),t,col,life:1.2});}
 function burst(x,y,cols,n=18){emit('burst',[x,y,cols,n]);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(80,240);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:rand(.6,1),col:pick(cols),r:rand(2,4.5),star:Math.random()<.4});}}
 function puff(x,y){emit('puff',[x,y]);for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;G.parts.push({x,y,vx:Math.cos(a)*60,vy:Math.sin(a)*60-30,life:.6,col:'rgba(90,90,100,.6)',r:rand(5,9),smoke:true});}}
-function credit(pid,k,v=1){if(pid!=null&&G.contrib&&G.contrib[pid])G.contrib[pid][k]+=v;}
+function credit(pid,k,v=1){const C=pid!=null&&G.contrib&&G.contrib[pid];if(!C)return;if(k==='pts'||k==='bad')C[k]+=v;else C.c[k]=(C.c[k]||0)+v;}
 function addScore(v,x,y,pid){G.score=Math.max(0,G.score+v);credit(pid,'pts',v);floatText(x,y,(v>0?'+':'')+v,v>0?'#ffd75e':'#ff6b6f');}
 function mistake(key,title,tip,x,y,pen,pid){
   G.mistakes.push({key,title,tip});G.stats.bad++;credit(pid,'bad');if(pen)addScore(-pen,x,y,pid);
@@ -584,7 +594,7 @@ function mistake(key,title,tip,x,y,pen,pid){
 }
 
 /* ---------- interactables ---------- */
-function interactables(){
+function items1(){
   const list=[];
   rooms.forEach((r,i)=>{list.push({kind:'key',room:r,rect:{x:KEYRACK.x+6+i*45,y:KEYRACK.y,w:40,h:KEYRACK.h+4}});});
   MEALS.forEach((m,i)=>list.push({kind:'meal',meal:i,rect:{x:MEALRACK.x+6+i*42,y:MEALRACK.y,w:38,h:MEALRACK.h+4}}));
@@ -593,7 +603,7 @@ function interactables(){
   list.push({kind:'chute',rect:CHUTE},{kind:'shelf',rect:SHELF},{kind:'cart',rect:CART},{kind:'trash',rect:TRASH_F},{kind:'trash',rect:TRASH_H});
   return list;
 }
-function hintFor(p,it){
+function hintFor1(p,it){
   const h=p.hold;
   switch(it.kind){
     case'key':{const r=it.room;return h&&h.kind==='card'?`取 ${r.no} 房卡（${TYPES[r.type].zh}）`:`${r.no} ${TYPES[r.type].zh}`;}
@@ -611,7 +621,7 @@ function hintFor(p,it){
 }
 function startAct(p,dur,label,done){p.act={t:0,dur,label,done};}
 
-function interact(p){
+function interact1(p){
   if(G.phase!=='play'||p.act)return;
   const it=p.target;if(!it){if(p.hold)toast('附近沒有可以互動的東西','',p.id);return;}
   const h=p.hold;
@@ -678,7 +688,7 @@ function discard(p,bin){const h=p.hold;
   p.hold=null;sfx.drop();puff(bin.x+bin.w/2,bin.y+bin.h/2);}
 function swapRole(){if(!G||!G.solo||G.phase==='end')return;const a=G.players[G.ctrl];a.bot=true;a.local=false;a.goal=null;a.goalKey=null;a.path=[];
   G.ctrl^=1;const b=G.players[G.ctrl];b.bot=false;b.local=true;b.goal=null;b.path=[];b.vx=b.vy=0;
-  toast(`你現在負責：<b>${b.role==='front'?'前堂':'房務'}</b>，NPC 接手另一邊`,'good');sfx.pick();burst(b.x,b.y-20,['#fff',b.col],12);}
+  toast(`你現在負責：<b>${L.roleName[b.role]}</b>，NPC 接手另一邊`,'good');sfx.pick();burst(b.x,b.y-20,['#fff',b.col],12);}
 
 /* ---------- input ---------- */
 const keys={};
@@ -709,7 +719,7 @@ document.getElementById('swap').onclick=e=>{swapRole();e.target.blur();};
 
 /* ---------- NPC ---------- */
 function region(x,y){if(x<PART_X+8)return{k:'F'};if(y>CORR_Y0-6&&y<CORR_Y1+6)return{k:'C'};return{k:'R',c:clamp(Math.floor((x-HX0)/RW),0,2),top:y<CORR_Y0};}
-function route(x,y,tx,ty){
+function route1(x,y,tx,ty){
   const a=region(x,y),b=region(tx,ty),pts=[];
   const same=a.k===b.k&&(a.k!=='R'||(a.c===b.c&&a.top===b.top));
   if(!same){
@@ -720,7 +730,7 @@ function route(x,y,tx,ty){
   }
   pts.push({x:tx,y:ty});return pts;
 }
-function itPos(it){switch(it.kind){
+function itPos1(it){switch(it.kind){
   case'guest':return{x:it.rect.x+it.rect.w/2,y:362};
   case'key':case'meal':return{x:it.rect.x+it.rect.w/2,y:80};
   case'bed':{const r=it.room;return r.top?{x:r.cx,y:r.bed.y+r.bed.h+20}:{x:r.cx,y:r.bed.y-20};}
@@ -729,9 +739,9 @@ function itPos(it){switch(it.kind){
   case'cart':return{x:CART.x-20,y:CART.y+30};
   case'trash':return it.rect===TRASH_F?{x:TRASH_F.x+19,y:TRASH_F.y+TRASH_F.h+18}:{x:TRASH_H.x+18,y:TRASH_H.y-18};
 }}
-function botDecide(p){
+function botDecide1(p){
   const h=p.hold,all=interactables();
-  const dist=i=>{const q=itPos(i);return Math.hypot(q.x-p.x,q.y-p.y);};
+  const dist=i=>{const q=itPos1(i);return Math.hypot(q.x-p.x,q.y-p.y);};
   const near=k=>all.filter(i=>i.kind===k).sort((a,b)=>dist(a)-dist(b))[0];
   const trash=()=>({it:near('trash')});
   if(p.role==='front'){
@@ -754,16 +764,19 @@ function botDecide(p){
   if(h)return trash();
   return{it:near(need==='linen'?'cart':'shelf')};
 }
+function interactables(){return L.items();}
+function hintFor(p,it){return L.hint(p,it);}
+function interact(p){return L.interact(p);}
 function botUpdate(p,dt){
   const Z={mx:0,my:0};
   if(p.act)return Z;
   if(p.wait>0){p.wait-=dt;return Z;}
   p.rethink-=dt;
   if(!p.goal||p.rethink<=0){
-    const d=botDecide(p);p.rethink=.5;
-    const it=d.it,key=it?[it.kind,it.room&&it.room.no,it.g&&it.g.id,it.meal,it.rect.x].join('|'):'idle'+d.idle.x;
+    const d=L.bot(p);p.rethink=.5;
+    const it=d.it,key=it?[it.kind,it.room&&it.room.no,it.g&&it.g.id,it.meal,it.t&&it.t.id,it.slot,it.rect.x].join('|'):'idle'+d.idle.x+','+d.idle.y;
     p.goal=d;
-    if(key!==p.goalKey){p.goalKey=key;const q=it?itPos(it):d.idle;p.path=route(p.x,p.y,q.x,q.y);p.stuck=0;p.lastD=1e9;}
+    if(key!==p.goalKey){p.goalKey=key;const q=it?L.itPos(it,p):d.idle;p.path=L.route(p.x,p.y,q.x,q.y);p.stuck=0;p.lastD=1e9;}
   }
   const d=p.goal;
   if(d.it&&p.path.length<=1&&rectDist(p.x,p.y,d.it.rect)<26){
@@ -822,7 +835,7 @@ function updatePlayers(dt){
       if(online){if(a.local){a.x-=dx*k*2;a.y-=dy*k*2;collide(a);}if(b.local){b.x+=dx*k*2;b.y+=dy*k*2;collide(b);}}
       else{a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;collide(a);collide(b);}}}
 }
-function updateGuests(dt){
+function updateGuests1(dt){
   G.guests.forEach(g=>{
     if(g.path.length){const t=g.path[0];const dx=t.x-g.x,dy=t.y-g.y,d=Math.hypot(dx,dy),sp=g.state==='leaving'?140:120;
       if(d<3){g.path.shift();if(!g.path.length&&g.state==='walking'){g.state='waiting';}}
@@ -837,13 +850,15 @@ function updateGuests(dt){
   });
   G.guests=G.guests.filter(g=>!(g.state==='leaving'&&!g.path.length));
 }
-function updateWorld(dt){
-  if(G.phase!=='play')return;
-  G.t-=dt;
-  // spawns
+function tick1(dt){
   G.spawnIn-=dt;
   if(G.spawnIn<=0){const ok=spawnCheckin();const prog=1-G.t/ROUND;G.spawnIn=ok?(rand(13,18)-prog*5)*dif().sp:2;}
   rooms.forEach(r=>{if(r.state==='OC'){r.occ-=dt;if(r.occ<=0&&!r.pendingOut){if(!spawnCheckout(r))r.occ=2;}}});
+}
+function updateWorld(dt){
+  if(G.phase!=='play')return;
+  G.t-=dt;
+  L.tick(dt);
   if(G.t<=10&&Math.ceil(G.t)!==Math.ceil(G.t+dt))sfx.tick();
   if(G.t<=0){G.t=0;endGame();}
 }
@@ -899,7 +914,7 @@ function drawPlate(r){
   c.font=`700 11px ${FONT}`;c.fillStyle='rgba(60,45,30,.65)';c.textAlign='center';
   c.fillText(`${TYPES[r.type].zh} ${TYPES[r.type].en}`,r.cx,r.top?CORR_Y0-22:CORR_Y1+30);c.textAlign='left';
 }
-function drawGuide(){
+function drawGuide1(){
   if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
   const box=(x,y,w,h)=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(x-3,y-3,w+6,h+6);c.restore();};
   G.players.forEach(p=>{if(!p.local||!p.hold)return;const h=p.hold;
@@ -955,6 +970,16 @@ function drawItem(it,x,y){
   else if(it.kind==='linen'){for(let k=0;k<3;k++){c.fillStyle=k%2?'#eef3fa':'#fff';rr(c,-13,-8+k*5,26,7,2);c.fill();}c.fillStyle='#8fb4e8';c.fillRect(-13,-1,26,2);}
   else if(it.kind==='dirty'){c.fillStyle='#b8ac98';c.beginPath();c.ellipse(0,0,14,9,.2,0,7);c.fill();c.fillStyle='#9d907b';c.beginPath();c.ellipse(-4,-3,7,4,.6,0,7);c.fill();c.fillStyle='#cfc4b1';c.beginPath();c.ellipse(6,2,6,3,-.4,0,7);c.fill();}
   else if(it.kind==='amenity'){c.fillStyle='#c79a5b';rr(c,-12,-3,24,12,3);c.fill();['#7fd1c7','#f3c9d9','#fff3b0','#b9d7ff'].forEach((col,k)=>{c.fillStyle=col;rr(c,-10+k*5.5,-11,5,10,2);c.fill();});}
+  else if(it.kind==='menu'){c.fillStyle='#6b2f1a';c.fillRect(-11,-13,22,26);c.fillStyle='#c9a24a';c.fillRect(-8,-9,16,2);c.fillRect(-8,6,16,1.5);c.fillStyle='#8a4128';c.fillRect(-11,-13,3,26);}
+  else if(it.kind==='order'){c.fillStyle='#fffdf5';c.fillRect(-10,-13,20,26);c.fillStyle='#c5ccd6';for(let k=0;k<4;k++)c.fillRect(-7,-8+k*5,14,1.5);
+    c.fillStyle='#1a2333';c.font=`900 8px ${FONT}`;c.textAlign='center';c.fillText(it.table||'',0,11);c.textAlign='left';if(it.diet){c.fillStyle='#e5484d';c.beginPath();c.arc(9,-12,5,0,7);c.fill();c.fillStyle='#fff';c.font=`900 8px ${FONT}`;c.fillText('!',7.5,-9);}}
+  else if(it.kind==='dish'){c.fillStyle='#fff';c.beginPath();c.arc(0,0,13,0,7);c.fill();c.strokeStyle='#d9d3c6';c.stroke();c.fillStyle=it.special?'#5bb36a':'#e0893a';c.beginPath();c.arc(0,0,8,0,7);c.fill();
+    c.fillStyle='#1a2333';c.fillRect(-12,12,24,11);c.fillStyle='#fff';c.font=`900 9px ${FONT}`;c.textAlign='center';c.fillText(it.table||'',0,20.5);c.textAlign='left';}
+  else if(it.kind==='bill'){c.fillStyle='#3a2a1c';rr(c,-13,-9,26,18,3);c.fill();c.fillStyle='#fff';c.fillRect(-6,-12,12,16);c.fillStyle='#c5ccd6';c.fillRect(-4,-8,8,1.5);c.fillRect(-4,-4,8,1.5);}
+  else if(it.kind==='plates'){for(let k=0;k<3;k++){c.fillStyle=k%2?'#efe9df':'#fff';c.beginPath();c.ellipse(0,4-k*4,13,5,0,0,7);c.fill();}c.fillStyle='#b9894f';c.beginPath();c.arc(3,-5,2.5,0,7);c.fill();}
+  else if(it.kind==='cutlery'){c.fillStyle='#fff';c.fillRect(-10,-10,20,20);c.fillStyle='#a9b0ba';c.save();c.rotate(.5);c.fillRect(-1.5,-11,3,22);c.restore();c.save();c.rotate(-.5);c.fillRect(-1.5,-11,3,22);c.restore();}
+  else if(it.kind==='party'){c.fillStyle='#21a196';c.fillRect(-16,-10,32,20);c.fillStyle='#fff';c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillText(`${it.size}位`,0,4);c.textAlign='left';
+    if(it.diet){c.fillStyle='#e5484d';c.beginPath();c.arc(14,-9,5,0,7);c.fill();c.fillStyle='#fff';c.font=`900 8px ${FONT}`;c.fillText('!',12.5,-6);}}
   c.restore();
 }
 function drawGuest(g){
@@ -1000,7 +1025,7 @@ function drawPlayer(p){
   drawPerson(p.x,p.y,{walk:p.walk,face:p.face,skin:'#f4c8a0',cloth:p.col,hair:['#2a1c14','#111','#4a3020','#2a1c14'][p.id],staff:true});
   const c=ctx;
   // name tag
-  const rl=p.role==='front'?'前堂':'房務';const tag=G.solo?(p.bot?'NPC':'你')+'·'+rl:G.mode==='online'?(p.name||'P'+(p.id+1))+'·'+rl:'P'+(p.id+1);
+  const rl=L.roleName[p.role]||'';const tag=G.solo?(p.bot?'NPC':'你')+'·'+rl:G.mode==='online'?(p.name||'P'+(p.id+1))+'·'+rl:'P'+(p.id+1);
   c.font=`900 11px ${FONT}`;c.textAlign='center';const tw=c.measureText(tag).width+10;c.fillStyle=p.bot?'#5b6577':p.col;c.fillRect(p.x-tw/2,p.y-50,tw,14);c.fillStyle='#fff';c.fillText(tag,p.x,p.y-39.5);
   if((G.solo||G.mode==='online')&&p.local){const bo=Math.sin(performance.now()/180)*2;c.fillStyle=p.col;c.beginPath();c.moveTo(p.x-6,p.y-56+bo);c.lineTo(p.x+6,p.y-56+bo);c.lineTo(p.x,p.y-50+bo);c.fill();}
   c.textAlign='left';
@@ -1013,18 +1038,19 @@ function render(){
   c.save();if(G&&G.shake>0)c.translate(rand(-5,5)*G.shake*4,rand(-5,5)*G.shake*4);
   c.drawImage(bg,0,0,W,H);
   if(G){
-    rooms.forEach(drawBed);rooms.forEach(drawPlate);drawKeyRack();
+    L.drawUnder();
     // y-sorted actors
-    const actors=[...G.guests.map(g=>({y:g.y,f:()=>drawGuest(g)})),...G.players.map(p=>({y:p.y,f:()=>drawPlayer(p)}))].sort((a,b)=>a.y-b.y);
+    const actors=[...L.actors(),...G.players.map(p=>({y:p.y,f:()=>drawPlayer(p)}))].sort((a,b)=>a.y-b.y);
     actors.forEach(a=>a.f());
-    drawGuide();G.players.forEach(drawHighlight);
+    if(L.drawOver)L.drawOver();
+    L.guide();G.players.forEach(drawHighlight);
     G.parts.forEach(p=>{c.globalAlpha=clamp(p.life,0,1);c.fillStyle=p.col;
       if(p.star){c.save();c.translate(p.x,p.y);c.rotate(p.life*8);c.fillRect(-p.r,-p.r/3,p.r*2,p.r*.66);c.fillRect(-p.r/3,-p.r,p.r*.66,p.r*2);c.restore();}
       else{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}});c.globalAlpha=1;
     G.floats.forEach(f=>{c.globalAlpha=clamp(f.life*1.5,0,1);c.font=`900 20px ${FONT}`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,16,26,.8)';c.strokeText(f.t,f.x,f.y);c.fillStyle=f.col;c.fillText(f.t,f.x,f.y);c.textAlign='left';});c.globalAlpha=1;
   }
   // lighting: warm lobby glow + vignette
-  const g1=c.createRadialGradient(290,520,10,290,520,260);g1.addColorStop(0,'rgba(255,214,140,.14)');g1.addColorStop(1,'rgba(255,214,140,0)');c.fillStyle=g1;c.fillRect(0,0,W,H);
+  const gx=L.glow[0],gy=L.glow[1],g1=c.createRadialGradient(gx,gy,10,gx,gy,260);g1.addColorStop(0,'rgba(255,214,140,.14)');g1.addColorStop(1,'rgba(255,214,140,0)');c.fillStyle=g1;c.fillRect(0,0,W,H);
   const vg=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=vg;c.fillRect(0,0,W,H);
   if(G&&G.t<=10&&G.phase==='play'){c.fillStyle=`rgba(229,72,77,${(Math.sin(performance.now()/150)+1)*.04})`;c.fillRect(0,0,W,H);}
   c.restore();
@@ -1044,7 +1070,7 @@ function hud(){
     [...ps.children].forEach((el,i)=>{const p=G.players[i];el.firstChild.textContent=G.solo?(p.bot?'NPC':'你'):G.mode==='online'?(p.name||'P'+(i+1)):'P'+(i+1);});}
   [...ps.children].forEach((el,i)=>{const v=String(C[i]?C[i].pts:0),b=el.lastChild;if(b.textContent!==v){b.textContent=v;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
     el.classList.toggle('me',!!(G.players[i]&&G.players[i].local));});
-  const html=rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'&&HINT!=='hard'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');
+  const html=L.chips();
   if(chipsEl._h!==html){chipsEl.innerHTML=html;chipsEl._h=html;}
 }
 
@@ -1062,8 +1088,8 @@ function endGame(){
 function plabel(p){return G.solo?(p.bot?'NPC 隊友':'你'):G.mode==='online'?(p.name||'P'+(p.id+1)):'玩家 '+(p.id+1);}
 function renderContrib(){
   const C=G.contrib||[],max=Math.max(1,...C.map(c=>c.pts)),top=C.reduce((b,c,i)=>c.pts>(C[b]?C[b].pts:-1e9)?i:b,0);
-  $('contrib').innerHTML=G.players.map((p,i)=>{const c=C[i]||{pts:0,in:0,out:0,clean:0,steps:0,bad:0};
-    const det=[c.in&&`入住 ${c.in}`,c.out&&`退房 ${c.out}`,c.steps&&`執房步驟 ${c.steps}（完成 ${c.clean} 間）`,c.bad&&`投訴 ${c.bad}`].filter(Boolean).join(' · ')||'未有完成工作';
+  $('contrib').innerHTML=G.players.map((p,i)=>{const c=C[i]||{pts:0,bad:0,c:{}},cc=c.c||{};
+    const det=[...Object.keys(L.cnames).filter(k=>cc[k]).map(k=>`${L.cnames[k]} ${cc[k]}`),c.bad?`投訴 ${c.bad}`:''].filter(Boolean).join(' · ')||'未有完成工作';
     return `<div class="cr"><i style="background:${p.col}"></i><span class="nm"><em></em></span><div class="bar"><span style="width:${Math.max(0,c.pts)/max*100}%;background:${p.col}"></span></div><b>${c.pts}</b><small>${det}</small></div>`;}).join('');
   [...$('contrib').querySelectorAll('.nm')].forEach((el,i)=>{el.firstChild.textContent=plabel(G.players[i]);
     if(G.players.length>1&&i===top&&C[i]&&C[i].pts>0){const m=document.createElement('span');m.className='mvp';m.textContent='MVP';el.appendChild(m);}});
@@ -1071,14 +1097,15 @@ function renderContrib(){
 function showResults(){
   {
     const sc=G.score,T=dif().st,stars=sc>=T[2]?3:sc>=T[1]?2:sc>=T[0]?1:0;
-    $('finalScore').textContent=sc;$('rank').textContent=['見習生','前堂接待員','值班經理','酒店總經理'][stars];
-    $('tIn').textContent=G.stats.in;$('tClean').textContent=G.stats.clean;$('tBad').textContent=G.stats.bad;
+    $('finalScore').textContent=sc;$('rank').textContent=L.rank[stars];
+    $('tally').innerHTML=L.tally.map(([lb,k])=>`<div><small>${lb}</small><b>${G.stats[k]||0}</b></div>`).join('');
+    $('cheat').innerHTML=L.cheat;
     const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z" fill="${on?'#e8b949':'none'}" stroke="${on?'#e8b949':'#5a6a85'}" stroke-width="1.5"/></svg>`;
     $('stars').innerHTML=[0,1,2].map(i=>star(i<stars)).join('');
     const grp={};G.mistakes.forEach(m=>{(grp[m.key]=grp[m.key]||{...m,n:0}).n++;});
     const items=Object.values(grp).sort((a,b)=>b.n-a.n);
     $('review').innerHTML=items.length?items.map(m=>`<div class="rv"><b>${m.title}<span>×${m.n}</span></b><p>${m.tip}</p></div>`).join('')
-      :((G.contrib||[]).some(c=>c.in+c.out+c.steps>0)?'<div class="rv ok"><b>零失誤！</b><p>今局完成的工作全部正確，房型、膳食計劃和房態都沒有出錯。</p></div>':'<div class="rv"><b>這局未完成任何工作</b><p>試試先到櫃枱接待客人，或者到房務執 VD 房。</p></div>');
+      :((G.contrib||[]).some(c=>Object.keys(c.c||{}).length)?'<div class="rv ok"><b>零失誤！</b><p>今局完成的工作全部正確，房型、膳食計劃和房態都沒有出錯。</p></div>':'<div class="rv"><b>這局未完成任何工作</b><p>試試先到櫃枱接待客人，或者到房務執 VD 房。</p></div>');
     renderContrib();
     const online=G.mode==='online';
     $('again').textContent=online?(NET.role==='host'?'再玩一次（全部人）':'等待房主開始…'):'再玩一次';
@@ -1090,6 +1117,405 @@ function showResults(){
 $('b1').onclick=()=>startGame(1);$('b2').onclick=()=>startGame(2);
 $('again').onclick=()=>{if(G&&G.mode==='online'){if(NET.role==='host')hostStartRound();return;}startGame(G?G.n:1);};
 $('menu').onclick=()=>{if(G&&G.mode==='online'){netLeave();return;}$('endScreen').classList.add('hide');$('startScreen').classList.remove('hide');G=null;makeRooms();};
+
+/* ======================= LEVEL 2 : RESTAURANT (F&B) ======================= */
+const K2={x:1108,y:WALL,w:W-WALL-1108,h:H-2*WALL};
+const PASS={x:1078,y:150,w:30,h:320};
+const PSLOT=[0,1,2,3].map(i=>({x:PASS.x,y:PASS.y+10+i*76,w:PASS.w,h:62}));
+const POS2={x:880,y:WALL,w:136,h:42};
+const OSLOT=[{x:884,y:WALL,w:62,h:46,sp:false,label:'普通單'},{x:950,y:WALL,w:62,h:46,sp:true,label:'特別要求單'}];
+const CUT2={x:1030,y:WALL,w:44,h:40,name:'餐具架'};
+const MENU2={x:WALL,y:130,w:36,h:84,name:'餐牌架'};
+const HOST2={x:120,y:236,w:62,h:28};
+const CASH2={x:920,y:H-WALL-40,w:66,h:40,name:'收銀機'};
+const SINK2={x:1004,y:H-WALL-46,w:70,h:46,name:'洗碗區'};
+const TR2A={x:256,y:18,w:36,h:36},TR2B={x:836,y:18,w:36,h:36};
+const WSPOTS=[{x:76,y:330},{x:76,y:430},{x:76,y:530}];
+const TDEF=[['T1',2,400,190],['T2',4,620,190],['T3',2,840,190],['T4',4,400,452],['T5',2,620,452],['T6',4,840,452]];
+const tRect=(seats,x,y)=>{const w=seats===2?60:104,h=seats===2?60:64;return{x:x-w/2,y:y-h/2,w,h};};
+const SOLIDS2=(()=>{const a=[];const A=r=>a.push({x:r.x,y:r.y,w:r.w,h:r.h});
+  A({x:0,y:0,w:W,h:WALL});A({x:0,y:H-WALL,w:W,h:WALL});A({x:0,y:0,w:WALL,h:H});A({x:W-WALL,y:0,w:WALL,h:H});
+  [K2,PASS,POS2,CUT2,MENU2,HOST2,CASH2,SINK2,TR2A,TR2B].forEach(A);TDEF.forEach(([id,s,x,y])=>A(tRect(s,x,y)));return a;})();
+const DIETS=['素食','海鮮過敏','清真','花生過敏'];
+let tables=[],parties=[],kitchen=[],PASSD=[null,null,null,null];
+/* ---- grid path finding (shared helper) ---- */
+let GRID=null;
+function buildGrid(){const cs=16,gw=W/cs,gh=H/cs,b=new Uint8Array(gw*gh);
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*cs+8,y=j*cs+8;b[j*gw+i]=solids.some(s=>rectDist(x,y,s)<PR+1)?1:0;}GRID={cs,gw,gh,b};}
+const cellOf=(x,y)=>[clamp(Math.floor(x/16),0,GRID.gw-1),clamp(Math.floor(y/16),0,GRID.gh-1)];
+const freeCell=(i,j)=>i>=0&&j>=0&&i<GRID.gw&&j<GRID.gh&&!GRID.b[j*GRID.gw+i];
+function nearestFree(i,j){if(freeCell(i,j))return[i,j];for(let r=1;r<8;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++)if(freeCell(i+di,j+dj))return[i+di,j+dj];return[i,j];}
+function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let k=1;k<n;k++){const c=cellOf(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n);if(!freeCell(c[0],c[1]))return false;}return true;}
+function astar(x,y,tx,ty){
+  if(!GRID)buildGrid();
+  const c0=cellOf(x,y),startFree=freeCell(c0[0],c0[1]);
+  if(startFree&&losClear(x,y,tx,ty))return[{x:tx,y:ty}];
+  const [si,sj]=nearestFree(...c0),[ti,tj]=nearestFree(...cellOf(tx,ty)),gw=GRID.gw,N=gw*GRID.gh;
+  if(!startFree){x=si*16+8;y=sj*16+8;}
+  const gs=new Float32Array(N).fill(1e9),came=new Int32Array(N).fill(-1),closed=new Uint8Array(N),open=[[0,si,sj]];gs[sj*gw+si]=0;let found=false;
+  while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;
+    const [,i,j]=open.splice(bi,1)[0],id=j*gw+i;if(closed[id])continue;closed[id]=1;if(i===ti&&j===tj){found=true;break;}
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(!freeCell(ni,nj))continue;
+      if(di&&dj&&(!freeCell(i+di,j)||!freeCell(i,j+dj)))continue;const nid=nj*gw+ni,ng=gs[id]+(di&&dj?1.414:1);
+      if(ng<gs[nid]){gs[nid]=ng;came[nid]=id;open.push([ng+Math.hypot(ni-ti,nj-tj),ni,nj]);}}}
+  if(!found)return[{x:tx,y:ty}];
+  const pts=[];let id=tj*gw+ti;while(id!==-1&&id!==sj*gw+si){pts.push({x:(id%gw)*16+8,y:Math.floor(id/gw)*16+8});id=came[id];}
+  pts.reverse();pts.push({x:tx,y:ty});
+  const out=startFree?[]:[{x,y}];let cx=x,cy=y,k=0;while(k<pts.length){let far=k;for(let m=pts.length-1;m>k;m--)if(losClear(cx,cy,pts[m].x,pts[m].y)){far=m;break;}out.push(pts[far]);cx=pts[far].x;cy=pts[far].y;k=far+1;}
+  return out;
+}
+/* ---- state ---- */
+function reset2(){
+  GRID=null;buildGrid();
+  tables=TDEF.map(([id,seats,x,y])=>({id,seats,x,y,rect:tRect(seats,x,y),
+    chairs:seats===2?[{x:x-46,y},{x:x+46,y}]:[{x:x-26,y:y-46},{x:x+26,y:y-46},{x:x-26,y:y+46},{x:x+26,y:y+46}],
+    state:'ready',stage:null,t:0,party:null,special:false}));
+  tables[2].state='dirty';tables[5].state='unset';
+  parties=[];kitchen=[];PASSD=[null,null,null,null];WSPOTS.forEach(s=>s.p=null);G.pid=0;G.spawnIn=3;
+}
+const tById=id=>tables.find(t=>t.id===id),pById=id=>parties.find(p=>p.id===id);
+function setPat(pt,base){pt.maxP=base*dif().pa;pt.patience=pt.maxP;}
+function mkParty(spot){
+  const size=pick([1,2,2,2,3,4,4]),diet=Math.random()<.3?pick(DIETS):null;
+  const pt={id:++G.pid,size,diet,members:Array.from({length:size},()=>({skin:pick(SKIN),cloth:pick(CLOTH),hair:pick(HAIR)})),
+    state:'walking',x:155,y:690,path:[{x:155,y:590},{x:spot.x+24,y:spot.y}],spot,table:null,patience:0,maxP:1,walk:0,mood:0,holder:null};
+  setPat(pt,50);spot.p=pt;parties.push(pt);sfx.bell();return pt;
+}
+function partyLeave(pt,mood){
+  if(pt.spot){pt.spot.p=null;pt.spot=null;}
+  if(pt.holder!=null){const h=G.players[pt.holder];if(h&&h.hold&&h.hold.kind==='party'&&h.hold.pid===pt.id)h.hold=null;pt.holder=null;}
+  pt.state='leaving';pt.mood=mood;pt.path=astar(pt.x,pt.y,155,600).concat([{x:155,y:700}]);
+}
+function cancelTable(T){kitchen=kitchen.filter(o=>o.table!==T.id);PASSD=PASSD.map(d=>d&&d.table===T.id?null:d);T.state='dirty';T.stage=null;T.party=null;}
+/* ---- update ---- */
+function update2(dt){
+  parties.forEach(pt=>{
+    if(pt.state==='walking'||pt.state==='leaving'){if(pt.path.length){const t=pt.path[0],dx=t.x-pt.x,dy=t.y-pt.y,d=Math.hypot(dx,dy),sp=pt.state==='leaving'?130:110;
+      if(d<3){pt.path.shift();if(!pt.path.length&&pt.state==='walking')pt.state='waiting';}else{pt.x+=dx/d*sp*dt;pt.y+=dy/d*sp*dt;pt.walk+=dt*10;}}}
+    else if(pt.state==='following'){const h=G.players[pt.holder];if(!h){partyLeave(pt,-1);return;}
+      const fx=h.face.x||0,fy=h.face.y||0,fl=Math.hypot(fx,fy)||1,tx=h.x-fx/fl*34,ty=h.y-fy/fl*34,k=Math.min(1,dt*6);
+      const mv=Math.hypot(tx-pt.x,ty-pt.y)>2;pt.x+=(tx-pt.x)*k;pt.y+=(ty-pt.y)*k;if(mv)pt.walk+=dt*10;}
+    if(G.phase!=='play')return;
+    const T=pt.table?tById(pt.table):null;
+    const decay=pt.state==='waiting'?1:pt.state==='following'?.5:(pt.state==='seated'&&T&&['menu','order','food','bill'].includes(T.stage))?1:0;
+    pt.patience-=dt*decay;
+    if(pt.patience<=0&&decay){
+      if(pt.state==='seated'&&T){const why={menu:['久久未遞餐牌','客人入座後要盡快遞上餐牌，讓客人知道已有人招呼。'],order:['客人等落單太久','客人合上餐牌、示意落單時，要盡快上前。'],
+          food:['上菜太慢，客人離開','留意出菜口，菜一出就要盡快送到正確的枱。'],bill:['埋單太慢','客人示意埋單時要盡快遞上帳單，避免令好印象在最後一刻變差。']}[T.stage];
+        mistake('slow_'+T.stage,`${T.id}：${why[0]}`,why[1],T.x,T.y-40,30);cancelTable(T);toast(`${T.id} 客人等太久，生氣離開了！`,'bad');}
+      else{mistake('wait_door','客人等候帶位太久，離開了','門口有客人時要盡快帶位。樓面要分工：一人帶位落單，一人傳菜收枱。',pt.x,pt.y-30,30);toast('門口的客人等太久，離開了！','bad');}
+      partyLeave(pt,-1);}
+  });
+  parties=parties.filter(pt=>!(pt.state==='leaving'&&!pt.path.length));
+  if(G.phase!=='play')return;
+  tables.forEach(T=>{if(T.state!=='seated')return;const pt=pById(T.party);if(!pt){cancelTable(T);return;}
+    if(T.stage==='reading'){T.t-=dt;if(T.t<=0){T.stage='order';setPat(pt,35);}}
+    else if(T.stage==='eating'){T.t-=dt;if(T.t<=0){T.stage='bill';setPat(pt,35);}}});
+  kitchen.forEach(o=>{o.t-=dt;});
+  for(let k=0;k<kitchen.length;k++){const o=kitchen[k];if(o.t<=0){const i=PASSD.indexOf(null);if(i<0)break;PASSD[i]={table:o.table,special:o.special};kitchen.splice(k,1);k--;
+    sfx.bell();floatText(PASS.x-10,PSLOT[i].y+20,`${o.table} 出菜`,'#fff');}}
+}
+function tick2(dt){G.spawnIn-=dt;if(G.spawnIn<=0){const free=WSPOTS.filter(s=>!s.p);const prog=1-G.t/ROUND;
+  if(free.length){mkParty(free[0]);G.spawnIn=(rand(12,17)-prog*4)*dif().sp;}else G.spawnIn=2;}}
+/* ---- interactables ---- */
+function items2(){const L2=[];
+  L2.push({kind:'menu',rect:MENU2},{kind:'cut',rect:CUT2},{kind:'cash',rect:CASH2},{kind:'sink',rect:SINK2},{kind:'trash',rect:TR2A},{kind:'trash',rect:TR2B});
+  OSLOT.forEach((o,i)=>L2.push({kind:'oslot',slot:i,rect:o}));PSLOT.forEach((r,i)=>L2.push({kind:'pass',slot:i,rect:r}));
+  tables.forEach(t=>L2.push({kind:'table',t,rect:t.rect}));
+  WSPOTS.forEach(s=>{if(s.p&&s.p.state==='waiting')L2.push({kind:'party',party:s.p,rect:{x:s.p.x-28,y:s.p.y-24,w:56,h:48}});});
+  return L2;}
+const STAGE={menu:'需要餐牌',reading:'看餐牌中',order:'可以落單',food:'等上菜',eating:'用餐中',bill:'要埋單'};
+function hint2(p,it){const h=p.hold;
+  switch(it.kind){
+    case'party':return h?'手上已有物品':`帶位（${it.party.size} 位）`;
+    case'table':{const T=it.t;
+      if(h&&h.kind==='party')return T.state!=='ready'?'這張枱未準備好':T.seats<h.size?'座位不夠':`安排入座 ${T.id}`;
+      if(T.state==='dirty')return h?`${T.id} 待收枱`:'收枱';if(T.state==='unset')return h&&h.kind==='cutlery'?'擺枱':`${T.id} 待擺枱`;
+      if(T.state==='ready')return`${T.id} 已擺枱（${T.seats} 人）`;
+      if(h&&h.kind==='menu'&&T.stage==='menu')return'遞餐牌';if(h&&h.kind==='dish')return h.table===T.id?'上菜':`這是 ${h.table} 的菜`;
+      if(h&&h.kind==='bill'&&T.stage==='bill')return'結帳';if(!h&&T.stage==='order')return'幫客人落單';return`${T.id} ${STAGE[T.stage]}`;}
+    case'oslot':return h&&h.kind==='order'?`落「${OSLOT[it.slot].label}」`:OSLOT[it.slot].label;
+    case'menu':return h?'餐牌架':'取餐牌';case'cut':return h?'餐具架':'取餐具';case'cash':return h?'收銀機':'取帳單';
+    case'sink':return h&&h.kind==='plates'?'放下髒碟':'洗碗區';
+    case'pass':{const d=PASSD[it.slot];return d?(h?`${d.table} 的菜`:`取 ${d.table} 的菜`):'出菜口';}
+    case'trash':return h?(h.kind==='party'?'客人不可以丟掉！':'丟棄'):'垃圾桶';
+  }return'';}
+function interact2(p){
+  if(G.phase!=='play'||p.act)return;const it=p.target;if(!it){if(p.hold)toast('附近沒有可以互動的東西','',p.id);return;}const h=p.hold;
+  switch(it.kind){
+    case'party':{const pt=it.party;if(h){toast('手上有東西，先處理好才帶位','',p.id);return;}
+      p.hold={kind:'party',pid:pt.id,size:pt.size,diet:pt.diet||null};pt.state='following';pt.holder=p.id;if(pt.spot){pt.spot.p=null;pt.spot=null;}
+      sfx.pick();toast(`帶位：${pt.size} 位${pt.diet?`（⚠ ${pt.diet}）`:''}，找一張合適的枱`,'',p.id);return;}
+    case'table':tableAct(p,it.t,h);return;
+    case'menu':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'menu'};sfx.pick();return;
+    case'cut':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'cutlery'};sfx.pick();return;
+    case'cash':if(h){toast('手上已有物品','',p.id);return;}p.hold={kind:'bill'};sfx.pick();return;
+    case'oslot':{if(!h||h.kind!=='order'){toast('先到餐枱幫客人落單，再把點菜單送來這裏','',p.id);return;}
+      const sl=OSLOT[it.slot];kitchen.push({table:h.table,special:sl.sp,t:9});p.hold=null;addScore(10,it.rect.x+30,70,p.id);credit(p.id,'order');sfx.drop();
+      toast(`${h.table} 已落${sl.label}，廚房開始烹調`,'',p.id);return;}
+    case'pass':{const d=PASSD[it.slot];if(!d){toast('出菜口未有菜','',p.id);return;}if(h){toast('手上已有物品','',p.id);return;}
+      p.hold={kind:'dish',table:d.table,special:d.special};PASSD[it.slot]=null;sfx.pick();return;}
+    case'sink':if(h&&h.kind==='plates'){p.hold=null;addScore(5,SINK2.x+35,SINK2.y-10,p.id);credit(p.id,'wash');sfx.drop();}else toast('洗碗區只收髒碟','',p.id);return;
+    case'trash':if(!h){toast('手上沒有東西要丟','',p.id);return;}if(h.kind==='party'){toast('客人不可以丟進垃圾桶！請帶客人入座','',p.id);return;}
+      p.hold=null;sfx.drop();puff(it.rect.x+18,it.rect.y+18);return;
+  }
+}
+function tableAct(p,T,h){
+  if(h&&h.kind==='party'){const pt=pById(h.pid);if(!pt){p.hold=null;return;}
+    if(T.state!=='ready'){toast(T.state==='seated'?`${T.id} 已經有客人`:`${T.id} 要先收枱及擺枱，才可以安排入座`,'',p.id);return;}
+    if(T.seats<pt.size){toast(`${T.id} 只有 ${T.seats} 個座位，坐不下 ${pt.size} 位`,'',p.id);return;}
+    const waste=pt.size<=2&&T.seats===4&&tables.some(x=>x.seats===2&&x.state==='ready');
+    T.state='seated';T.stage='menu';T.party=pt.id;pt.table=T.id;pt.state='seated';pt.holder=null;pt.x=T.x;pt.y=T.y;p.hold=null;setPat(pt,35);
+    addScore(20,T.x,T.y-44,p.id);credit(p.id,'seat');G.stats.seat++;sfx.good();
+    if(waste)mistake('waste',`${pt.size} 位客人坐了 4 人枱`,'座位安排要配合人數：1–2 位客人應安排坐 2 人枱，把大枱留給多人的客人，可以提高座位使用率。',T.x,T.y-44,10,p.id);
+    return;}
+  if(h&&h.kind==='dish'&&h.table!==T.id){mistake('wrongtable',`把 ${h.table} 的菜送到 ${T.id}`,'上菜前要核對枱號和點菜單。送錯枱會令兩枱客人都要等，食物也可能要重做。',T.x,T.y-44,30,p.id);
+    toast(`上錯枱！這是 ${h.table} 的菜`,'bad',p.id);return;}
+  if(T.state==='dirty'){if(h){toast('先空出雙手才可以收枱','',p.id);return;}
+    startAct(p,1,'收枱',()=>{T.state='unset';p.hold={kind:'plates'};addScore(10,T.x,T.y-36,p.id);credit(p.id,'clear');sfx.pick();});return;}
+  if(T.state==='unset'){if(!h||h.kind!=='cutlery'){toast('要先到餐具架取餐具，才可以擺枱','',p.id);return;}
+    startAct(p,1,'擺枱',()=>{T.state='ready';p.hold=null;addScore(15,T.x,T.y-36,p.id);credit(p.id,'set');sfx.good();});return;}
+  if(T.state==='ready'){toast(`${T.id} 已擺好枱，可以安排客人入座`,'',p.id);return;}
+  const pt=pById(T.party);if(!pt)return;
+  switch(T.stage){
+    case'menu':if(h&&h.kind==='menu'){p.hold=null;T.stage='reading';T.t=5;addScore(10,T.x,T.y-44,p.id);credit(p.id,'menu');sfx.pick();}
+      else{toast('服務次序：客人入座後要先遞餐牌','',p.id);if(h&&h.kind==='bill')G.mistakes.push({key:'seq',title:'服務次序錯誤',tip:'餐飲服務次序：帶位 → 遞餐牌 → 落單 → 上菜 → 結帳 → 收枱 → 擺枱。'});}return;
+    case'reading':toast('客人正在看餐牌，請稍等','',p.id);return;
+    case'order':if(h){toast(h.kind==='menu'?'客人已經有餐牌':'先空出雙手幫客人落單','',p.id);return;}
+      startAct(p,1,'落單',()=>{T.stage='food';setPat(pt,60);p.hold={kind:'order',table:T.id,diet:pt.diet||null};credit(p.id,'take');sfx.pick();
+        toast(pt.diet?`${T.id} 點菜單：<b>⚠ ${pt.diet}</b>，要落「特別要求單」`:`${T.id} 點菜單寫好了，送去落單機`,'',p.id);});return;
+    case'food':if(h&&h.kind==='dish'){p.hold=null;T.stage='eating';T.t=9;T.special=h.special;const bonus=Math.round(30*pt.patience/pt.maxP);
+        addScore(40+bonus,T.x,T.y-44,p.id);credit(p.id,'serve');G.stats.serve++;
+        if(pt.diet&&!h.special){mistake('diet',`${T.id} 客人${pt.diet}，但落了普通單`,'客人有特別飲食要求（素食、清真、食物過敏等）時，落單要清楚註明「特別要求」通知廚房。食物過敏可以危及生命，是食物安全的重要一環。',T.x,T.y-44,40,p.id);
+          toast(`<b>客人投訴：</b>${pt.diet}的要求沒有通知廚房！`,'bad',p.id);pt.mood=-1;}
+        else{sfx.good();burst(T.x,T.y,['#ffd75e','#fff','#f2994a'],20);}return;}
+      toast(h?'客人正在等上菜':'客人在等上菜：到出菜口取菜','',p.id);return;
+    case'eating':toast('客人用餐中','',p.id);return;
+    case'bill':if(h&&h.kind==='bill'){startAct(p,1,'結帳',()=>{const tip=Math.round(20*pt.patience/pt.maxP);addScore(40+tip,T.x,T.y-44,p.id);credit(p.id,'bill');G.stats.bill++;
+        p.hold=null;T.state='dirty';T.stage=null;T.party=null;partyLeave(pt,pt.mood>=0?1:-1);sfx.good();burst(T.x,T.y,['#ffd75e','#7fe3b0','#fff'],22);
+        toast(`${T.id} 結帳完成，記得收枱、擺枱`,'good',p.id);});return;}
+      toast(h?'先放下手上物品':'客人要埋單：先到收銀機取帳單','',p.id);return;
+  }
+}
+/* ---- NPC ---- */
+function itPos2(it,p){const r=it.rect,cx=r.x+r.w/2,cy=r.y+r.h/2,o=22;
+  const c=[{x:cx,y:r.y+r.h+o},{x:cx,y:r.y-o},{x:r.x-o,y:cy},{x:r.x+r.w+o,y:cy}].filter(q=>{const k=cellOf(q.x,q.y);return freeCell(k[0],k[1]);});
+  if(!c.length)return{x:cx,y:r.y+r.h+o};const px=p?p.x:cx,py=p?p.y:cy;c.sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));return c[0];}
+function bot2(p){
+  const h=p.hold,all=items2(),dist=i=>{const q=itPos2(i,p);return Math.hypot(q.x-p.x,q.y-p.y);};
+  const near=k=>all.filter(i=>i.kind===k).sort((a,b)=>dist(a)-dist(b))[0],tI=T=>all.find(i=>i.kind==='table'&&i.t===T),trash=()=>({it:near('trash')});
+  const others=G.players.filter(q=>q!==p&&q.hold),holding=k=>others.some(q=>q.hold.kind===k);
+  if(h){
+    if(h.kind==='party'){const fit=tables.filter(t=>t.state==='ready'&&t.seats>=h.size).sort((a,b)=>a.seats-b.seats);return fit.length?{it:tI(fit[0])}:{idle:{x:220,y:330}};}
+    if(h.kind==='menu'){const t=tables.find(t=>t.state==='seated'&&t.stage==='menu');return t?{it:tI(t)}:trash();}
+    if(h.kind==='order')return{it:all.find(i=>i.kind==='oslot'&&i.slot===(h.diet?1:0))};
+    if(h.kind==='bill'){const t=tables.find(t=>t.state==='seated'&&t.stage==='bill');return t?{it:tI(t)}:trash();}
+    if(h.kind==='dish'){const t=tables.find(t=>t.id===h.table&&t.state==='seated'&&t.stage==='food');return t?{it:tI(t)}:trash();}
+    if(h.kind==='plates')return{it:near('sink')};
+    if(h.kind==='cutlery'){const t=tables.find(t=>t.state==='unset');return t?{it:tI(t)}:trash();}
+    return trash();}
+  if(p.role==='host'){
+    if(tables.some(t=>t.state==='seated'&&t.stage==='bill')&&!holding('bill'))return{it:near('cash')};
+    const ord=tables.find(t=>t.state==='seated'&&t.stage==='order');if(ord)return{it:tI(ord)};
+    if(tables.some(t=>t.state==='seated'&&t.stage==='menu')&&!holding('menu'))return{it:near('menu')};
+    const ws=WSPOTS.map(s=>s.p).filter(pt=>pt&&pt.state==='waiting'&&tables.some(t=>t.state==='ready'&&t.seats>=pt.size)).sort((a,b)=>a.patience-b.patience);
+    if(ws.length)return{it:all.find(i=>i.kind==='party'&&i.party===ws[0])};
+    return{idle:{x:220,y:330}};}
+  const want=new Set(tables.filter(t=>t.state==='seated'&&t.stage==='food').map(t=>t.id));
+  const ds=all.filter(i=>i.kind==='pass'&&PASSD[i.slot]&&want.has(PASSD[i.slot].table));if(ds.length)return{it:ds[0]};
+  const dirty=tables.filter(t=>t.state==='dirty').sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));if(dirty.length)return{it:tI(dirty[0])};
+  if(tables.some(t=>t.state==='unset')&&!holding('cutlery'))return{it:near('cut')};
+  return{idle:{x:990,y:330}};
+}
+/* ---- drawing ---- */
+function bg2(c){const R=mulberry(11);
+  // dining floor: warm parquet
+  c.fillStyle='#a8774e';c.fillRect(0,0,W,H);
+  for(let y=WALL;y<H;y+=20){let x=-R()*90;while(x<1080){const len=70+R()*90,t=R();c.fillStyle=`hsl(${24+t*6},${40+t*8}%,${42+t*9}%)`;c.fillRect(x,y,len,20);
+    c.fillStyle='rgba(50,25,8,.2)';c.fillRect(x,y,1.5,20);c.fillStyle='rgba(255,255,255,.06)';c.fillRect(x,y,len,2);x+=len;}c.fillStyle='rgba(40,20,6,.22)';c.fillRect(0,y+19,1080,1);}
+  // carpet under dining area
+  c.fillStyle='#1f4d46';c.fillRect(300,92,640,470);c.strokeStyle='#c9a24a';c.lineWidth=3;c.strokeRect(310,102,620,450);c.lineWidth=1;c.strokeRect(318,110,604,434);
+  c.strokeStyle='rgba(255,255,255,.05)';for(let x=330;x<920;x+=30){c.beginPath();c.moveTo(x,112);c.lineTo(x+60,542);c.stroke();}
+  // service lane tiles
+  for(let y=WALL;y<H-WALL;y+=32)for(let x=900;x<1078;x+=32){c.fillStyle=((x/32+y/32)|0)%2?'#d9d4ca':'#c9c3b7';c.fillRect(x,y,32,32);}
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(898,WALL,3,H-2*WALL);
+  // entrance mat
+  c.fillStyle='#7a1f2b';c.fillRect(110,560,90,64);c.fillStyle='#c9a24a';c.fillRect(114,564,82,2);c.fillRect(114,618,82,2);
+  WSPOTS.forEach(s=>{c.strokeStyle='rgba(122,31,43,.4)';c.setLineDash([6,5]);c.lineWidth=2;c.strokeRect(s.x-28+24,s.y-30,58,60);c.setLineDash([]);});
+  // kitchen
+  c.fillStyle='#cfd6dd';c.fillRect(K2.x,K2.y,K2.w,K2.h);c.strokeStyle='rgba(120,130,140,.35)';c.lineWidth=1;
+  for(let x=K2.x;x<K2.x+K2.w;x+=24){c.beginPath();c.moveTo(x,K2.y);c.lineTo(x,K2.y+K2.h);c.stroke();}for(let y=K2.y;y<K2.y+K2.h;y+=24){c.beginPath();c.moveTo(K2.x,y);c.lineTo(K2.x+K2.w,y);c.stroke();}
+  [[1160,80],[1160,240],[1160,400]].forEach(([x,y])=>{c.fillStyle='#3a3f4a';c.fillRect(x+40,y,48,120);[[0,0],[0,1],[1,0],[1,1]].forEach(([a,b])=>{c.fillStyle='#1d2027';c.beginPath();c.arc(x+52+a*24,y+24+b*60,9,0,7);c.fill();c.strokeStyle='#e5484d';c.lineWidth=2;c.beginPath();c.arc(x+52+a*24,y+24+b*60,6,0,7);c.stroke();});});
+  c.fillStyle='#aeb7c1';c.fillRect(K2.x+6,K2.y+K2.h-70,K2.w-12,60);
+  c.save();c.globalAlpha=.5;c.fillStyle='#2a2f3a';c.font=`900 18px ${FONT}`;c.fillText('廚房 KITCHEN',K2.x+16,K2.y+30);c.restore();
+  // pass counter
+  blob(c,PASS.x+15,PASS.y+PASS.h+6,20,8,.2);c.fillStyle='#8b95a3';c.fillRect(PASS.x,PASS.y,PASS.w,PASS.h);c.fillStyle='#dfe5ea';c.fillRect(PASS.x+3,PASS.y+3,PASS.w-6,PASS.h-6);
+  PSLOT.forEach(r=>{c.strokeStyle='rgba(60,70,80,.35)';c.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);});
+  c.fillStyle='rgba(255,170,60,.18)';c.fillRect(PASS.x-20,PASS.y,20,PASS.h);
+  // walls
+  const wall=(x,y,w,h)=>{c.fillStyle='#262c3a';c.fillRect(x,y,w,h);c.fillStyle='#3a4256';c.fillRect(x,y,w,Math.min(3,h));};
+  wall(0,0,W,WALL);wall(0,H-WALL,W,WALL);wall(0,0,WALL,H);wall(W-WALL,0,WALL,H);
+  const g=c.createLinearGradient(0,WALL,0,WALL+16);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(WALL,WALL,K2.x-WALL,16);
+  c.fillStyle='#9fc6d6';c.fillRect(110,H-WALL,90,WALL);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(154,H-WALL,2,WALL);
+  // wall art
+  [[420,22],[560,22],[700,22]].forEach(([x,y],i)=>{c.fillStyle='#c9a24a';c.fillRect(x,y,90,10);c.fillStyle=['#2c6e6a','#7a1f2b','#3b4a6b'][i];c.fillRect(x+3,y+2,84,6);});
+  // stations
+  const plaque=(x,y,t)=>{c.font=`700 11px ${FONT}`;const w=c.measureText(t).width+12;c.fillStyle='rgba(30,22,14,.78)';c.fillRect(x-w/2,y,w,17);c.fillStyle='#f3dfb0';c.textAlign='center';c.fillText(t,x,y+12.5);c.textAlign='left';};
+  // menu rack
+  c.fillStyle='#3b2817';c.fillRect(MENU2.x,MENU2.y,MENU2.w,MENU2.h);for(let k=0;k<5;k++){c.fillStyle=k%2?'#6b2f1a':'#7a3a22';c.fillRect(MENU2.x+5,MENU2.y+6+k*15,MENU2.w-12,12);c.fillStyle='#c9a24a';c.fillRect(MENU2.x+8,MENU2.y+11+k*15,MENU2.w-18,1.5);}
+  plaque(MENU2.x+46,MENU2.y+MENU2.h+4,'餐牌架');
+  // host podium
+  blob(c,HOST2.x+31,HOST2.y+32,34,7,.2);c.fillStyle='#5a3d24';c.fillRect(HOST2.x,HOST2.y,HOST2.w,HOST2.h);c.fillStyle='#efe8dc';c.fillRect(HOST2.x+3,HOST2.y+3,HOST2.w-6,10);
+  c.fillStyle='#e8b949';c.beginPath();c.arc(HOST2.x+50,HOST2.y+8,4,0,7);c.fill();plaque(HOST2.x+31,HOST2.y+34,'請等候帶位');
+  // POS terminal
+  c.fillStyle='#2a2f3a';c.fillRect(POS2.x,POS2.y,POS2.w,POS2.h);
+  OSLOT.forEach(o=>{c.fillStyle=o.sp?'#1f6b4a':'#4a5568';c.fillRect(o.x+3,o.y+3,o.w-6,o.h-12);c.fillStyle='#d8f3e6';c.fillRect(o.x+10,o.y+8,o.w-20,10);
+    c.fillStyle='#fff';c.font=`700 10px ${FONT}`;c.textAlign='center';c.fillText(o.sp?'特別單':'普通單',o.x+o.w/2,o.y+30);c.textAlign='left';});
+  plaque(POS2.x+POS2.w/2,POS2.y+POS2.h+8,'落單機');
+  // cutlery
+  c.fillStyle='#5a3d24';c.fillRect(CUT2.x,CUT2.y,CUT2.w,CUT2.h);for(let k=0;k<4;k++){c.fillStyle='#e6e9ee';c.fillRect(CUT2.x+7+k*8,CUT2.y+6,3,26);}plaque(CUT2.x+22,CUT2.y+CUT2.h+8,'餐具架');
+  // cashier
+  blob(c,CASH2.x+33,CASH2.y+2,34,6,.15);c.fillStyle='#3a3f4a';c.fillRect(CASH2.x,CASH2.y,CASH2.w,CASH2.h);c.fillStyle='#4fd1c5';c.fillRect(CASH2.x+10,CASH2.y+6,30,14);
+  c.fillStyle='#fff';c.fillRect(CASH2.x+46,CASH2.y+4,12,18);plaque(CASH2.x+33,CASH2.y-22,'收銀機');
+  // sink
+  c.fillStyle='#8b95a3';c.fillRect(SINK2.x,SINK2.y,SINK2.w,SINK2.h);c.fillStyle='#5f6b7a';c.fillRect(SINK2.x+8,SINK2.y+8,SINK2.w-16,SINK2.h-16);c.fillStyle='#9fd3e6';c.fillRect(SINK2.x+12,SINK2.y+12,SINK2.w-24,SINK2.h-24);
+  plaque(SINK2.x+35,SINK2.y-22,'洗碗區');
+  // trash
+  [TR2A,TR2B].forEach(o=>{blob(c,o.x+o.w/2,o.y+o.h+2,o.w/2+2,6,.2);c.fillStyle='#2f6b4f';c.fillRect(o.x+3,o.y+4,o.w-6,o.h-6);c.fillStyle='#3f8a66';c.fillRect(o.x,o.y,o.w,8);plaque(o.x+18,o.y+o.h+4,'垃圾桶');});
+  // plants
+  const plant=(x,y,r)=>{blob(c,x,y+r*.7,r,r*.5,.18);c.fillStyle='#6d4c33';c.beginPath();c.arc(x,y+4,r*.55,0,7);c.fill();
+    for(let k=0;k<9;k++){const a=k/9*Math.PI*2;c.fillStyle=k%2?'#2f7d4f':'#3f9a62';c.beginPath();c.ellipse(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*.42,r*.26,a,0,7);c.fill();}};
+  plant(40,60,20);plant(250,600,18);plant(880,600,18);
+  c.save();c.globalAlpha=.14;c.fillStyle='#fff';c.font=`900 34px ${FONT}`;c.fillText('餐廳',540,330);c.font=`700 14px ${FONT}`;c.fillText('RESTAURANT',616,329);c.restore();
+}
+function drawTables(){const c=ctx;
+  tables.forEach(T=>{const r=T.rect;
+    T.chairs.forEach(ch=>{blob(c,ch.x,ch.y+8,13,5,.18);c.fillStyle='#5a3b26';rr(c,ch.x-12,ch.y-12,24,24,5);c.fill();c.fillStyle='#7a5236';rr(c,ch.x-9,ch.y-9,18,18,4);c.fill();});
+    blob(c,T.x,T.y+r.h/2+4,r.w/2+4,8,.22);
+    c.fillStyle='#e9e3d6';rr(c,r.x-4,r.y-4,r.w+8,r.h+8,6);c.fill();c.fillStyle='#fbf8f2';rr(c,r.x,r.y,r.w,r.h,4);c.fill();
+    const pl=T.chairs.map(ch=>({x:T.x+(ch.x-T.x)*.45,y:T.y+(ch.y-T.y)*.45}));
+    if(T.state==='ready'){pl.forEach(q=>{c.fillStyle='#fff';c.strokeStyle='#cfc6b4';c.beginPath();c.arc(q.x,q.y,8,0,7);c.fill();c.stroke();c.fillStyle='#a9b0ba';c.fillRect(q.x+10,q.y-6,2,12);});
+      c.fillStyle='#d65a74';c.beginPath();c.arc(T.x,T.y,4,0,7);c.fill();c.fillStyle='#3f9a62';c.fillRect(T.x-1,T.y-9,2,6);}
+    else if(T.state==='dirty'){pl.forEach((q,k)=>{c.fillStyle='#f3efe6';c.beginPath();c.arc(q.x+(k%2?3:-2),q.y+2,8,0,7);c.fill();c.fillStyle='#b9894f';c.beginPath();c.arc(q.x+2,q.y,3,0,7);c.fill();});
+      c.fillStyle='rgba(150,110,60,.35)';c.beginPath();c.ellipse(T.x+6,T.y-4,9,5,.5,0,7);c.fill();}
+    else if(T.state==='seated'){
+      if(T.stage==='reading'||T.stage==='menu'&&false){pl.forEach(q=>{c.fillStyle='#6b2f1a';c.fillRect(q.x-7,q.y-5,14,10);});}
+      if(T.stage==='eating'||T.stage==='bill'){pl.slice(0,(pById(T.party)||{size:0}).size).forEach(q=>{c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y,9,0,7);c.fill();
+        c.fillStyle=T.stage==='bill'?'#e8dccb':T.special?'#5bb36a':'#e0893a';c.beginPath();c.arc(q.x,q.y,5.5,0,7);c.fill();});}
+      else pl.forEach(q=>{c.fillStyle='#fff';c.strokeStyle='#cfc6b4';c.beginPath();c.arc(q.x,q.y,8,0,7);c.fill();c.stroke();});}
+    c.font=`900 11px ${FONT}`;c.fillStyle='rgba(60,45,30,.6)';c.textAlign='center';c.fillText(T.id,T.x,r.y+r.h-5);c.textAlign='left';
+  });
+  // pass dishes
+  PSLOT.forEach((r,i)=>{const d=PASSD[i];if(!d)return;const x=r.x+r.w/2,y=r.y+r.h/2;blob(c,x,y+8,12,4,.2);c.fillStyle='#fff';c.beginPath();c.arc(x,y,12,0,7);c.fill();
+    c.fillStyle=d.special?'#5bb36a':'#e0893a';c.beginPath();c.arc(x,y,7,0,7);c.fill();
+    c.fillStyle='#1a2333';c.fillRect(r.x-34,y-9,32,18);c.fillStyle='#fff';c.font=`900 11px ${FONT}`;c.textAlign='center';c.fillText(d.table,r.x-18,y+4);c.textAlign='left';
+    if(d.special){c.fillStyle='#2fbf71';c.fillRect(r.x-34,y+9,32,4);}});
+  // kitchen chefs + tickets
+  const t=performance.now()/1000;
+  [0,1].forEach(k=>{const x=1150+Math.sin(t*1.3+k*2)*14,y=150+k*200+Math.cos(t*.9+k)*40;drawPerson(x,y,{walk:t*6,face:{x:-1,y:0},skin:'#f4c8a0',cloth:'#f6f6f6',hair:'#2a1c14'});
+    c.fillStyle='#fff';rr(c,x-8,y-36,16,10,4);c.fill();});
+  kitchen.slice(0,6).forEach((o,i)=>{const x=PASS.x-2,y=PASS.y-44-0;const tx=1116+(i%3)*46,ty=26+Math.floor(i/3)*30;
+    c.fillStyle='#fffdf5';c.fillRect(tx,ty,42,24);c.fillStyle=o.special?'#2fbf71':'#9aa6b8';c.fillRect(tx,ty,42,4);
+    c.fillStyle='#1a2333';c.font=`900 10px ${FONT}`;c.fillText(o.table+(o.special?' 特':''),tx+4,ty+15);c.fillStyle='#e5484d';c.fillRect(tx+2,ty+19,38*clamp(1-o.t/9,0,1),3);});
+  if(kitchen.length){c.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<3;k++){const sx=1205+k*8,sy=110-((t*30+k*20)%40);c.beginPath();c.arc(sx,sy,5,0,7);c.fill();}}
+}
+function partyMembers(pt){
+  if(pt.state==='seated'){const T=tById(pt.table);if(T)return pt.members.map((m,i)=>{const ch=T.chairs[i];return{x:ch.x,y:ch.y,face:{x:T.x-ch.x,y:T.y-ch.y},m};});}
+  const off=[[0,0],[-16,10],[16,10],[0,20]];
+  return pt.members.map((m,i)=>({x:pt.x+off[i][0],y:pt.y+off[i][1],face:pt.state==='leaving'||pt.state==='walking'?{x:(pt.path[0]?pt.path[0].x-pt.x:0),y:(pt.path[0]?pt.path[0].y-pt.y:1)}:{x:0,y:1},m}));
+}
+function actors2(){const a=[];parties.forEach(pt=>partyMembers(pt).forEach(q=>a.push({y:q.y,f:()=>{
+  if(pt.state==='seated'){blob(ctx,q.x,q.y+10,12,5,.15);}drawPerson(q.x,q.y,{walk:pt.state==='seated'?0:pt.walk,face:q.face,skin:q.m.skin,cloth:q.m.cloth,hair:q.m.hair});}})));return a;}
+function ringCol(r){return r>.55?'#2fbf71':r>.28?'#f5c542':'#e5484d';}
+function drawOver2(){const c=ctx;
+  parties.forEach(pt=>{
+    if(pt.state==='waiting'){const bx=pt.x+22,by=pt.y-42,w=92,h=pt.diet?46:30;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(bx+3,by+3,w,h);c.fillStyle='#fffdf8';c.fillRect(bx,by,w,h);
+      c.fillStyle='#21a196';c.fillRect(bx,by,4,h);c.font=`900 14px ${FONT}`;c.fillStyle='#1a2333';c.fillText(`${pt.size} 位`,bx+10,by+20);
+      if(pt.diet){c.font=`700 11px ${FONT}`;c.fillStyle='#c0392b';c.fillText('⚠ '+pt.diet,bx+10,by+38);}
+      const r=pt.patience/pt.maxP;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(bx+w-14,by+15,8,0,7);c.stroke();
+      c.strokeStyle=ringCol(r);c.beginPath();c.arc(bx+w-14,by+15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*r);c.stroke();}
+  });
+  tables.forEach(T=>{let label=null,col='#3b82f6',prog=null;
+    if(T.state==='dirty'){label='待收枱';col='#e5484d';}else if(T.state==='unset'){label='待擺枱';col='#e5484d';}
+    else if(T.state==='seated'){label=STAGE[T.stage];col={menu:'#f2994a',reading:'#8796ad',order:'#21a196',food:'#3b82f6',eating:'#8796ad',bill:'#8b6cf0'}[T.stage];
+      if(T.stage==='reading')prog=1-T.t/5;if(T.stage==='eating')prog=1-T.t/9;}
+    if(!label)return;const pt=T.party?pById(T.party):null;
+    c.font=`900 12px ${FONT}`;const extra=pt&&pt.diet&&['order','food'].includes(T.stage)?'⚠'+pt.diet:'';const tw=c.measureText(label).width,ew=extra?c.measureText(extra).width+8:0;
+    const w=tw+34+ew,x=T.x-w/2,y=T.rect.y-(T.seats===4?70:40);
+    c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+2,y+3,w,22);c.fillStyle='#fffdf8';c.fillRect(x,y,w,22);c.fillStyle=col;c.fillRect(x,y,4,22);
+    c.fillStyle='#1a2333';c.fillText(label,x+28,y+15.5);if(extra){c.fillStyle='#c0392b';c.font=`700 11px ${FONT}`;c.fillText(extra,x+32+tw,y+15.5);}
+    if(pt&&['menu','order','food','bill'].includes(T.stage)){const r=pt.patience/pt.maxP;c.lineWidth=3.5;c.strokeStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(x+15,y+11,6.5,0,7);c.stroke();
+      c.strokeStyle=ringCol(r);c.beginPath();c.arc(x+15,y+11,6.5,-Math.PI/2,-Math.PI/2+Math.PI*2*r);c.stroke();}
+    else if(prog!=null){c.fillStyle='#d5dbe2';c.fillRect(x+8,y+9,14,5);c.fillStyle=col;c.fillRect(x+8,y+9,14*clamp(prog,0,1),5);}
+    else{c.fillStyle=col;c.beginPath();c.arc(x+15,y+11,4,0,7);c.fill();}
+  });
+}
+function guide2(){if(HINT!=='easy'||!G||G.phase!=='play')return;const c=ctx,t=performance.now()/1000,a=.55+Math.sin(t*5)*.35;
+  const box=r=>{c.save();c.globalAlpha=a;c.strokeStyle='#4dff9a';c.lineWidth=3;c.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);c.restore();};
+  G.players.forEach(p=>{if(!p.local)return;const h=p.hold;
+    if(!h){tables.forEach(T=>{if(T.state==='dirty'||(T.state==='seated'&&T.stage==='order'))box(T.rect);});PASSD.forEach((d,i)=>{if(d)box(PSLOT[i]);});return;}
+    if(h.kind==='party')tables.filter(T=>T.state==='ready'&&T.seats>=h.size).sort((a,b)=>a.seats-b.seats).slice(0,1).forEach(T=>box(T.rect));
+    else if(h.kind==='menu')tables.forEach(T=>{if(T.state==='seated'&&T.stage==='menu')box(T.rect);});
+    else if(h.kind==='order')box(OSLOT[h.diet?1:0]);
+    else if(h.kind==='dish'){const T=tById(h.table);if(T)box(T.rect);}
+    else if(h.kind==='bill')tables.forEach(T=>{if(T.state==='seated'&&T.stage==='bill')box(T.rect);});
+    else if(h.kind==='plates')box(SINK2);
+    else if(h.kind==='cutlery')tables.forEach(T=>{if(T.state==='unset')box(T.rect);});});}
+function chips2(){return tables.map(T=>{const lab=T.state==='seated'?STAGE[T.stage]:{ready:'已擺枱',dirty:'待收枱',unset:'待擺枱'}[T.state];
+  const cls=T.state==='ready'?'tok':T.state==='seated'?'tbusy':'tneed';return`<div class="chip ${cls}"><b>${T.id} · ${T.seats}人</b><span>${lab}</span></div>`;}).join('');}
+function ser2(){return{
+  tb:tables.map(T=>[T.state,T.stage||0,r1(T.t),T.party||0,T.special?1:0]),
+  pa:parties.map(pt=>({i:pt.id,sz:pt.size,dt:pt.diet||0,mb:pt.members,s:pt.state,x:r1(pt.x),y:r1(pt.y),sp:pt.spot?WSPOTS.indexOf(pt.spot):-1,tb:pt.table||0,pa:r1(pt.patience),mp:r1(pt.maxP),ho:pt.holder==null?-1:pt.holder,mo:pt.mood,px:pt.path[0]?r1(pt.path[0].x):0,py:pt.path[0]?r1(pt.path[0].y):0})),
+  kt:kitchen.map(o=>[o.table,o.special?1:0,r1(o.t)]),pd:PASSD.map(d=>d?[d.table,d.special?1:0]:0)};}
+function apply2(s){
+  (s.tb||[]).forEach((a,i)=>{const T=tables[i];if(!T)return;T.state=a[0];T.stage=a[1]||null;T.t=a[2];T.party=a[3]||null;T.special=!!a[4];});
+  const old=new Map(parties.map(p=>[p.id,p]));WSPOTS.forEach(sp=>sp.p=null);
+  parties=(s.pa||[]).map(o=>{const pt=old.get(o.i)||{x:o.x,y:o.y,walk:0};
+    Object.assign(pt,{id:o.i,size:o.sz,diet:o.dt||null,members:o.mb||[],state:o.s,tx:o.x,ty:o.y,spot:o.sp>=0?WSPOTS[o.sp]:null,table:o.tb||null,patience:o.pa,maxP:o.mp,holder:o.ho<0?null:o.ho,mood:o.mo,
+      path:(o.s==='walking'||o.s==='leaving')&&(o.px||o.py)?[{x:o.px,y:o.py}]:[]});if(pt.spot)pt.spot.p=pt;return pt;});
+  kitchen=(s.kt||[]).map(a=>({table:a[0],special:!!a[1],t:a[2]}));PASSD=[0,1,2,3].map(i=>{const d=(s.pd||[])[i];return d?{table:d[0],special:!!d[1]}:null;});
+}
+function smooth2(dt){const k=Math.min(1,dt*12);parties.forEach(pt=>{if(pt.tx!=null&&pt.state!=='seated'){const mv=Math.hypot(pt.tx-pt.x,pt.ty-pt.y)>1;pt.x+=(pt.tx-pt.x)*k;pt.y+=(pt.ty-pt.y)*k;if(mv)pt.walk+=dt*10;}});}
+
+/* ======================= LEVEL REGISTRY ======================= */
+function chips1(){return rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'&&HINT!=='hard'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');}
+function smooth1(dt){const k=Math.min(1,dt*12);G.guests.forEach(g=>{if(g.tx!=null){const mv=Math.hypot(g.tx-g.x,g.ty-g.y)>1;g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(mv)g.walk+=dt*10;}});}
+const LV={
+ 1:{id:1,sub:'酒店大混亂 · 前堂＋房務',desc:'客人要入住、要退房，退房後的房間又要盡快執好。按客人需要配對房型、給對膳食券、按正確次序執房！',
+   solids:SOLIDS1,bg:bg1,reset:reset1,items:items1,hint:hintFor1,interact:interact1,bot:botDecide1,itPos:(it)=>itPos1(it),route:route1,update:updateGuests1,tick:tick1,smooth:smooth1,
+   drawUnder:()=>{rooms.forEach(drawBed);rooms.forEach(drawPlate);drawKeyRack();},actors:()=>G.guests.map(g=>({y:g.y,f:()=>drawGuest(g)})),guide:drawGuide1,chips:chips1,
+   board:'房態表 ROOM STATUS',roles:['front','hk'],roleName:{front:'前堂',hk:'房務'},spawn:[[250,250],[820,MIDY],[400,250],[980,MIDY]],botSpawn:[900,MIDY],
+   stats:()=>({in:0,clean:0,bad:0}),tally:[['成功入住','in'],['完成執房','clean'],['客人投訴','bad']],cnames:{in:'入住',out:'退房',steps:'執房步驟',clean:'完成執房'},
+   rank:['見習生','前堂接待員','值班經理','酒店總經理'],glow:[290,520],ser:ser1,apply:apply1,
+   cheat:'<div><b>EP</b>只包住宿</div><div><b>CP</b>住宿＋早餐</div><div><b>MAP</b>住宿＋早餐＋晚餐</div><div><b>AP</b>住宿＋三餐</div>',
+   flow:`<div><b>① 接待</b><span>在櫃枱接待客人，取得登記卡，看清楚客人需要甚麼房型和膳食。</span></div>
+    <div><b>② 配房</b><span>到房卡架取房卡。只可以分配 <strong>VC（空房已清潔）</strong> 的房間。</span></div>
+    <div><b>③ 膳食</b><span>到膳食券架選對膳食計劃：EP／CP／MAP／AP 各包甚麼？</span></div>
+    <div><b>④ 交還</b><span>把登記卡交還客人，完成入住。</span></div>
+    <div><b>⑤ 執房</b><span>退房後房間變成 VD：拆床收污布草 → 鋪乾淨床單 → 補充備品。</span></div>`},
+ 2:{id:2,sub:'餐廳大混亂 · 餐飲服務 F&B',desc:'客人一批批到達餐廳。按人數安排合適的枱，遞餐牌、落單、上菜、結帳，客人走後要收枱擺枱，才可以接待下一批！',
+   solids:SOLIDS2,bg:bg2,reset:reset2,items:items2,hint:hint2,interact:interact2,bot:bot2,itPos:itPos2,route:astar,update:update2,tick:tick2,smooth:smooth2,
+   drawUnder:drawTables,actors:actors2,drawOver:drawOver2,guide:guide2,chips:chips2,
+   board:'枱況表 TABLE STATUS',roles:['host','runner'],roleName:{host:'樓面',runner:'傳菜'},spawn:[[220,330],[990,330],[300,400],[990,220]],botSpawn:[990,330],
+   stats:()=>({seat:0,serve:0,bill:0,bad:0}),tally:[['成功上菜','serve'],['完成結帳','bill'],['客人投訴','bad']],
+   cnames:{seat:'帶位',menu:'遞餐牌',take:'落單',order:'送單入廚',serve:'上菜',bill:'結帳',clear:'收枱',set:'擺枱',wash:'洗碗'},
+   rank:['見習侍應','侍應生','樓面主管','餐廳經理'],glow:[620,320],ser:ser2,apply:apply2,
+   cheat:'<div><b>服務次序</b>帶位→餐牌→落單→上菜→結帳</div><div><b>翻枱</b>收枱→擺枱 才可再入座</div><div><b>忌口／過敏</b>落「特別要求單」</div><div><b>座位</b>1–2 位坐 2 人枱</div>',
+   flow:`<div><b>① 帶位</b><span>到門口接客人，按人數帶到合適的枱：1–2 位坐 2 人枱，3–4 位坐 4 人枱。</span></div>
+    <div><b>② 餐牌</b><span>到餐牌架取餐牌，遞給剛入座的客人。</span></div>
+    <div><b>③ 落單</b><span>客人看完餐牌就幫他落單，把點菜單送到落單機。客人有 <strong>⚠ 忌口或過敏</strong>，要落「特別要求單」。</span></div>
+    <div><b>④ 上菜</b><span>廚房煮好後菜會放在出菜口，核對枱號再送上。</span></div>
+    <div><b>⑤ 結帳</b><span>到收銀機取帳單給客人；客人離開後收枱（髒碟放洗碗區）、到餐具架取餐具擺枱。</span></div>`}
+};
+let L=LV[1];
+function setLevel(n,silent){
+  L=LV[n]||LV[1];if(!silent){try{localStorage.setItem('thsgame.level',L.id);}catch(e){}}
+  solids.length=0;solids.push(...L.solids);GRID=null;buildBG();
+  $('subTitle').textContent=L.sub;$('lvDesc').textContent=L.desc;$('flow').innerHTML=L.flow;$('boardTitle').textContent=L.board;chipsEl._h=null;
+  document.querySelectorAll('#lvSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.l===L.id));
+  $('netRoles').innerHTML=`玩家 1、3 負責<b>${L.roleName[L.roles[0]]}</b>，玩家 2、4 負責<b>${L.roleName[L.roles[1]]}</b>`;
+}
+document.querySelectorAll('#lvSeg button').forEach(b=>b.onclick=()=>{setLevel(+b.dataset.l);b.blur();});
 
 /* ---------- online (Firebase Realtime Database) ---------- */
 const FB_CONFIG={apiKey:"AIzaSyBb1ZiLYLcacDg2ffchWYv1fwCZlMqLSbc",authDomain:"ths-game.firebaseapp.com",databaseURL:"https://ths-game-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ths-game",storageBucket:"ths-game.firebasestorage.app",messagingSenderId:"255305653930",appId:"1:255305653930:web:93635237c7a8df409c7ad3"};
@@ -1129,13 +1555,23 @@ const R_=p=>NET.db.ref(`rooms/${NET.code}${p?'/'+p:''}`);
 function listen(path,cb){const ref=R_(path);const f=ref.on('value',s=>cb(s.val()));NET.subs.push({ref,f});}
 function unlistenAll(){NET.subs.forEach(({ref,f})=>ref.off('value',f));NET.subs=[];}
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-function serHold(h){return h?{k:h.kind,g:h.gid||0,r:h.room?h.room.no:0,m:h.meal==null?-1:h.meal}:0;}
-function deHold(o){if(!o)return null;const h={kind:o.k};if(o.k==='card'){h.gid=o.g;h.room=o.r?rooms.find(r=>r.no===o.r):null;h.meal=o.m<0?null:o.m;}return h;}
+function serHold(h){if(!h)return 0;const o={};for(const k in h){const v=h[k];o[k]=v==null?'~':(v&&v.no)?{no:v.no}:v;}return o;}
+function deHold(o){if(!o)return null;const h={};for(const k in o){const v=o[k];h[k]=v==='~'?null:(v&&v.no)?rooms.find(r=>r.no===v.no):v;}return h;}
 function snapshot(){return{rd:NET.round,t:r2(G.t),sc:G.score,ph:G.phase,cn:r2(G.count),st:G.stats,
   p:G.players.map(p=>({x:r1(p.x),y:r1(p.y),fx:r2(p.face.x),fy:r2(p.face.y),w:r1(p.walk%62.8),h:serHold(p.hold),a:p.act?{t:r2(p.act.t),d:p.act.dur,l:p.act.label}:0})),
+  ...L.ser(),ev:NET.ev.slice(),mi:G.phase==='end'?G.mistakes.map(m=>[m.key,m.title,m.tip]):0,ct:G.contrib.map(c=>[c.pts,c.bad,c.c])};}
+function ser1(){return{
   g:G.guests.map(g=>({i:g.id,k:g.kind,x:r1(g.x),y:r1(g.y),s:g.state,pa:r1(g.patience),mp:g.maxP,sk:g.skin,cl:g.cloth,h:g.hair,ty:g.type||0,d:g.desc||0,m:g.meal==null?-1:g.meal,
     hc:g.hasCard?1:0,cb:g.cardBy==null?-1:g.cardBy,r:g.room?g.room.no:0,mo:g.mood,sp:g.spot?SPOTS.indexOf(g.spot):-1,px:g.path[0]?r1(g.path[0].x):0,py:g.path[0]?r1(g.path[0].y):0})),
-  r:rooms.map(r=>[r.state,r.step,r.keyOut?1:0]),ev:NET.ev.slice(),mi:G.phase==='end'?G.mistakes.map(m=>[m.key,m.title,m.tip]):0,ct:G.contrib.map(c=>[c.pts,c.in,c.out,c.clean,c.steps,c.bad])};}
+  r:rooms.map(r=>[r.state,r.step,r.keyOut?1:0])};}
+function apply1(s){
+  const old=new Map(G.guests.map(g=>[g.id,g]));SPOTS.forEach(sp=>sp.g=null);
+  G.guests=(s.g||[]).map(o=>{const g=old.get(o.i)||{x:o.x,y:o.y,walk:0};
+    Object.assign(g,{id:o.i,kind:o.k,tx:o.x,ty:o.y,state:o.s,patience:o.pa,maxP:o.mp,skin:o.sk,cloth:o.cl,hair:o.h,type:o.ty||undefined,desc:o.d||'',meal:o.m<0?null:o.m,
+      hasCard:!!o.hc,cardBy:o.cb<0?null:o.cb,room:o.r?rooms.find(r=>r.no===o.r):null,mood:o.mo,spot:o.sp>=0?SPOTS[o.sp]:null,path:o.s!=='waiting'&&(o.px||o.py)?[{x:o.px,y:o.py}]:[]});
+    if(g.spot)g.spot.g=g;return g;});
+  (s.r||[]).forEach((a,i)=>{if(rooms[i]){rooms[i].state=a[0];rooms[i].step=a[1];rooms[i].keyOut=!!a[2];}});
+}
 function netSendState(force){const now=performance.now();if(!force&&now-NET.stT<80)return;NET.stT=now;R_('state').set(snapshot());}
 function netSendInput(force){const p=G&&G.players[NET.mySlot];if(!p)return;const now=performance.now();if(!force&&now-NET.inT<66)return;
   const o={x:Math.round(p.x),y:Math.round(p.y),fx:r2(p.face.x),fy:r2(p.face.y),mv:Math.hypot(p.vx,p.vy)>25?1:0,a:NET.actSeq};
@@ -1144,21 +1580,16 @@ function netTick(){if(!G||G.mode!=='online')return;if(NET.role==='host')netSendS
 function applySnap(s){
   if(!s||!G||G.mode!=='online'||s.rd!==NET.round)return;
   G.t=s.t;G.score=s.sc;G.stats=s.st||{in:0,clean:0,bad:0};G.count=s.cn;
-  if(s.ct)G.contrib=s.ct.map(a=>({pts:a[0],in:a[1],out:a[2],clean:a[3],steps:a[4],bad:a[5]}));
+  if(s.ct)G.contrib=s.ct.map(a=>({pts:a[0],bad:a[1],c:a[2]||{}}));
   if(s.ph!=='end')G.phase=s.ph;
   (s.p||[]).forEach((a,i)=>{const p=G.players[i];if(!p)return;
     if(!p.local){p.tx=a.x;p.ty=a.y;p.face={x:a.fx,y:a.fy};p.walk=a.w;}
     p.hold=deHold(a.h);p.act=a.a?{t:a.a.t,dur:a.a.d,label:a.a.l}:null;});
-  const old=new Map(G.guests.map(g=>[g.id,g]));SPOTS.forEach(sp=>sp.g=null);
-  G.guests=(s.g||[]).map(o=>{const g=old.get(o.i)||{x:o.x,y:o.y,walk:0};
-    Object.assign(g,{id:o.i,kind:o.k,tx:o.x,ty:o.y,state:o.s,patience:o.pa,maxP:o.mp,skin:o.sk,cloth:o.cl,hair:o.h,type:o.ty||undefined,desc:o.d||'',meal:o.m<0?null:o.m,
-      hasCard:!!o.hc,cardBy:o.cb<0?null:o.cb,room:o.r?rooms.find(r=>r.no===o.r):null,mood:o.mo,spot:o.sp>=0?SPOTS[o.sp]:null,path:o.s!=='waiting'&&(o.px||o.py)?[{x:o.px,y:o.py}]:[]});
-    if(g.spot)g.spot.g=g;return g;});
-  (s.r||[]).forEach((a,i)=>{if(rooms[i]){rooms[i].state=a[0];rooms[i].step=a[1];rooms[i].keyOut=!!a[2];}});
+  L.apply(s);
   (s.ev||[]).forEach(e=>{if(e.i<=NET.lastEv)return;NET.lastEv=e.i;const a=(e.a||[]).map(v=>v==='~'?null:v);
     switch(e.t){case'toast':toast(...a);break;case'float':floatText(...a);break;case'burst':burst(...a);break;case'puff':puff(...a);break;
       case'sfx':if(sfx[a[0]])sfx[a[0]]();break;case'shake':G.shake=.25;break;}});
-  if(s.ph==='end'&&!G.ended){G.ended=true;G.phase='end';G.mistakes=(s.mi||[]).map(m=>({key:m[0],title:m[1],tip:m[2]}));G.contrib=(s.ct||[]).map(a=>({pts:a[0],in:a[1],out:a[2],clean:a[3],steps:a[4],bad:a[5]}));sfx.end();setTimeout(showResults,900);}
+  if(s.ph==='end'&&!G.ended){G.ended=true;G.phase='end';G.mistakes=(s.mi||[]).map(m=>({key:m[0],title:m[1],tip:m[2]}));G.contrib=(s.ct||[]).map(a=>({pts:a[0],bad:a[1],c:a[2]||{}}));sfx.end();setTimeout(showResults,900);}
 }
 /* ----- lobby UI ----- */
 let netView=null;
@@ -1174,26 +1605,31 @@ function showNet(view){
   $('netGo').classList.toggle('hide-el',!setup);$('netGo').textContent=view==='host-setup'?'建立房間':'加入';
   $('netBack').textContent=setup?'返回':'離開房間';
   $('netStart').classList.toggle('hide-el',view!=='host-lobby');
-  if(setup){$('netPlayers').innerHTML=[0,1,2,3].map(i=>`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>玩家 ${i+1}</b><span>${i%2?'房務':'前堂'}</span></div>`).join('');netMsg('');}
+  if(setup){$('netPlayers').innerHTML=[0,1,2,3].map(i=>`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>玩家 ${i+1}</b><span>${L.roleName[L.roles[i%2]]}</span></div>`).join('');netMsg('');}
   if(!setup){$('netCode').textContent=NET.code;const url=location.origin+location.pathname+'?room='+NET.code+(FAKE?'&net=local':'');$('netLink').textContent=url;$('netLink').dataset.url=url;
-    netMsg(host?'把房間碼或連結給同學，人齊就可以開始。':'等待房主開始遊戲…',true);}
+    drawQR(url);netMsg(host?'同學可以掃描 QR code、輸入房間碼或打開連結加入，人齊就可以開始。':'等待房主開始遊戲…',true);}
   setTimeout(()=>{const f=view==='join-setup'&&!$('inCode').value?$('inCode'):setup?$('inName'):null;f&&f.focus();},50);
 }
 function renderPlayers(){
   const list=Object.entries(NET.players||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
   $('netPlayers').innerHTML=[0,1,2,3].map(i=>{const e=list[i];
-    return e?`<div class="pl"><i style="background:${PCOL[i]}"></i><b></b><span>${i%2?'房務':'前堂'}${e[0]===NET.meta?.host?' · 房主':''}${e[0]===NET.uid?' · 你':''}</span></div>`
-      :`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>等待加入…</b><span>${i%2?'房務':'前堂'}</span></div>`;}).join('');
+    return e?`<div class="pl"><i style="background:${PCOL[i]}"></i><b></b><span>${L.roleName[L.roles[i%2]]}${e[0]===NET.meta?.host?' · 房主':''}${e[0]===NET.uid?' · 你':''}</span></div>`
+      :`<div class="pl empty"><i style="background:${PCOL[i]};opacity:.35"></i><b>等待加入…</b><span>${L.roleName[L.roles[i%2]]}</span></div>`;}).join('');
   [...$('netPlayers').querySelectorAll('.pl:not(.empty) b')].forEach((b,i)=>b.textContent=list[i][1].n||'玩家');
   if(list.length>4)netMsg(`已有 ${list.length} 人，只有最早加入的 4 人可以玩這一局。`);
 }
+function drawQR(text){const cv=$('netQR');if(!window.QRMake){$('qrWrap').style.display='none';return;}
+  try{const q=QRMake(text,'M'),n=q.getModuleCount(),qz=2,sz=cv.width,cell=Math.floor(sz/(n+qz*2)),off=Math.floor((sz-cell*(n+qz*2))/2)+qz*cell,c=cv.getContext('2d');
+    c.fillStyle='#fff';c.fillRect(0,0,sz,sz);c.fillStyle='#0f1826';
+    for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(off+k*cell,off+r*cell,cell,cell);$('qrWrap').style.display='';}
+  catch(e){$('qrWrap').style.display='none';}}
 function genCode(){const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=C[Math.floor(Math.random()*C.length)];return s;}
 async function hostCreate(){
   netMsg('連線中…',true);$('netGo').disabled=true;
   try{await netInit();
     let code;for(let k=0;k<6;k++){code=genCode();const ex=await NET.db.ref(`rooms/${code}/meta`).once('value');if(!ex.exists())break;}
     NET.code=code;NET.role='host';NET.round=0;
-    await R_('meta').set({host:NET.uid,ph:'lobby',hint:HINT,round:0,at:NET.TS});
+    await R_('meta').set({host:NET.uid,ph:'lobby',hint:HINT,level:L.id,round:0,at:NET.TS});
     await R_(`players/${NET.uid}`).set({n:myName(),at:NET.TS});
     NET.db.ref(`rooms/${code}`).onDisconnect().remove();
     listen('players',v=>{NET.players=v||{};renderPlayers();});
@@ -1210,7 +1646,7 @@ async function clientJoin(){
     if(!m){netMsg('找不到這個房間，請檢查房間碼');$('netGo').disabled=false;return;}
     const pl=(await NET.db.ref(`rooms/${code}/players`).once('value')).val()||{};
     if(Object.keys(pl).length>=4&&!pl[NET.uid]){netMsg('房間已滿（最多 4 人）');$('netGo').disabled=false;return;}
-    NET.code=code;NET.role='client';NET.round=-1;NET.lastEv=0;
+    NET.code=code;NET.role='client';NET.round=-1;NET.lastEv=0;if(m.level&&m.level!==L.id)setLevel(m.level,true);
     await R_(`players/${NET.uid}`).set({n:myName(),at:NET.TS});
     NET.db.ref(`rooms/${code}/players/${NET.uid}`).onDisconnect().remove();
     NET.db.ref(`rooms/${code}/inputs/${NET.uid}`).onDisconnect().remove();
@@ -1218,7 +1654,7 @@ async function clientJoin(){
     listen('state',applySnap);
     listen('meta',m=>{
       if(!m){if(NET.role==='client'){netReset();toast('房主已關閉房間','bad');}return;}
-      NET.meta=m;renderPlayers();
+      NET.meta=m;if(m.level&&m.level!==L.id&&!G)setLevel(m.level,true);renderPlayers();
       if(m.ph==='play'&&m.round!==NET.round){if(m.slots&&m.slots.includes(NET.uid))startOnline(m);else netMsg('遊戲進行中，下一局開始時會自動加入。',true);}});
     showNet('client-lobby');
   }catch(e){netMsg('連線失敗：'+(e.message||e));console.error(e);}
@@ -1227,12 +1663,13 @@ async function clientJoin(){
 function hostStartRound(){
   const list=Object.entries(NET.players||{}).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).slice(0,4);
   if(!list.length)return;
-  const m={host:NET.uid,ph:'play',hint:HINT,round:NET.round+1,slots:list.map(e=>e[0]),names:list.map(e=>e[1].n||'玩家')};
-  NET.ev=[];R_('meta').update({ph:'play',hint:HINT,round:m.round,slots:m.slots,names:m.names});startOnline(m);
+  const m={host:NET.uid,ph:'play',hint:HINT,level:L.id,round:NET.round+1,slots:list.map(e=>e[0]),names:list.map(e=>e[1].n||'玩家')};
+  NET.ev=[];R_('meta').update({ph:'play',hint:HINT,level:L.id,round:m.round,slots:m.slots,names:m.names});startOnline(m);
 }
 function startOnline(m){
   NET.round=m.round;
   if(m.hint&&NET.role==='client')HINT=m.hint;
+  if(m.level&&m.level!==L.id)setLevel(m.level,true);
   if(!m.slots.includes(NET.uid)){netMsg('這一局已滿 4 人，請等下一局。');return;}
   NET.mySlot=m.slots.indexOf(NET.uid);NET.actSeq=NET.actSeq||0;NET.lastIn='';NET.lastTick=0;
   newGame(m.slots.length,{slots:m.slots,names:m.names});
@@ -1242,7 +1679,7 @@ function startOnline(m){
 }
 function netReset(){
   unlistenAll();NET.role=null;NET.code=null;NET.players={};NET.meta=null;NET.ev=[];NET.inputs={};
-  G=null;makeRooms();['endScreen','netScreen'].forEach(id=>$(id).classList.add('hide'));$('startScreen').classList.remove('hide');setHint((()=>{try{return localStorage.getItem('thsgame.hint')||'normal'}catch(e){return'normal'}})());
+  G=null;makeRooms();try{const lv=+localStorage.getItem('thsgame.level')||1;if(lv!==L.id)setLevel(lv,true);}catch(e){}['endScreen','netScreen'].forEach(id=>$(id).classList.add('hide'));$('startScreen').classList.remove('hide');setHint((()=>{try{return localStorage.getItem('thsgame.hint')||'normal'}catch(e){return'normal'}})());
 }
 function netLeave(){
   if(!NET.db||!NET.code){netReset();return;}
@@ -1271,15 +1708,15 @@ function loop(now){
       else{countEl.textContent=after>3||after<=0?'':after;if(after!==before&&after>0)sfx.tick();}}
     else if(countEl.textContent)countEl.textContent='';
     updatePlayers(dt);
-    if(client){const k=Math.min(1,dt*12);G.guests.forEach(g=>{if(g.tx!=null){const mv=Math.hypot(g.tx-g.x,g.ty-g.y)>1;g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;if(mv)g.walk+=dt*10;}});
+    if(client){L.smooth(dt);
       if(G.phase==='play'&&G.t<=10&&Math.ceil(G.t)!==NET.lastTick){NET.lastTick=Math.ceil(G.t);sfx.tick();}}
-    else{updateGuests(dt);updateWorld(dt);}
+    else{L.update(dt);updateWorld(dt);}
     updateFx(dt);hud();netTick(now);
   }
   render();requestAnimationFrame(loop);
 }
 makeRooms();
-(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>{buildBG();requestAnimationFrame(loop);});
+(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(()=>{let lv=1;try{lv=+localStorage.getItem('thsgame.level')||1;}catch(e){}setLevel(lv,true);requestAnimationFrame(loop);});
 // testing hook
 window.__game={get G(){return G},startGame,spawnCheckin,interact,rooms:()=>rooms,NET};
 })();
