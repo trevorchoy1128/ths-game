@@ -46,6 +46,12 @@ html,body{width:100%;height:100%;background:#070c14;overflow:hidden;font-family:
 .stat small{font-size:11px;color:#8fa3c0;letter-spacing:1px}
 .stat b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .stat.bad b{color:#ff8a8d}
+.ps{display:flex;flex-direction:column;align-items:center;min-width:58px;max-width:76px;border-top:3px solid;padding-top:3px;line-height:1.15}
+.ps small{font-size:11px;color:#b9c6da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ps b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+.ps.me small{color:#fff;font-weight:700}
+.ps.bump b{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:scale(1.3);color:var(--gold)}}
 #toasts{position:absolute;right:20px;bottom:20px;width:640px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 .toast{background:rgba(12,20,33,.92);border-left:4px solid var(--teal);padding:8px 14px;font-size:15px;font-weight:500;max-width:760px;animation:tin .25s ease-out;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .toast.bad{border-color:var(--red)}.toast.good{border-color:#2fbf71}
@@ -156,11 +162,7 @@ kbd{font-family:var(--font);display:inline-block;min-width:22px;padding:0 5px;bo
     <div class="score"><small>分數</small><b id="score">0</b></div>
     <div class="timer" id="timerBox"><b id="timer">3:00</b><div class="bar"><i id="timebar"></i></div></div>
     <div class="board"><small>房態表 ROOM STATUS</small><div class="chips" id="chips"></div></div>
-    <div class="stats">
-      <div class="stat"><small>入住</small><b id="sIn">0</b></div>
-      <div class="stat"><small>執房</small><b id="sClean">0</b></div>
-      <div class="stat bad"><small>投訴</small><b id="sBad">0</b></div>
-    </div>
+    <div class="stats" id="pstats"></div>
   </div>
   <canvas id="game" width="1280" height="640"></canvas>
   <div id="toasts"></div>
@@ -1036,7 +1038,12 @@ function hud(){
   $('score').textContent=G.score;
   const s=Math.ceil(G.t);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   $('timebar').style.width=(G.t/ROUND*100)+'%';$('timerBox').classList.toggle('warn',G.t<=20&&G.phase==='play');
-  $('sIn').textContent=G.stats.in;$('sClean').textContent=G.stats.clean;$('sBad').textContent=G.stats.bad;
+  const ps=$('pstats'),C=G.contrib||[];
+  if(ps._n!==G.players.length+'|'+G.mode){ps._n=G.players.length+'|'+G.mode;
+    ps.innerHTML=G.players.map((p,i)=>`<div class="ps${p.local?' me':''}" style="border-color:${p.col}"><small></small><b>0</b></div>`).join('');
+    [...ps.children].forEach((el,i)=>{const p=G.players[i];el.firstChild.textContent=G.solo?(p.bot?'NPC':'你'):G.mode==='online'?(p.name||'P'+(i+1)):'P'+(i+1);});}
+  [...ps.children].forEach((el,i)=>{const v=String(C[i]?C[i].pts:0),b=el.lastChild;if(b.textContent!==v){b.textContent=v;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+    el.classList.toggle('me',!!(G.players[i]&&G.players[i].local));});
   const html=rooms.map(r=>`<div class="chip ${r.state}"><b>${r.no}</b><span>${TYPES[r.type].zh}${r.state==='VD'&&HINT!=='hard'?' · '+['待拆床','待鋪床','待補備品'][r.step]:''}</span></div>`).join('');
   if(chipsEl._h!==html){chipsEl.innerHTML=html;chipsEl._h=html;}
 }
@@ -1128,7 +1135,7 @@ function snapshot(){return{rd:NET.round,t:r2(G.t),sc:G.score,ph:G.phase,cn:r2(G.
   p:G.players.map(p=>({x:r1(p.x),y:r1(p.y),fx:r2(p.face.x),fy:r2(p.face.y),w:r1(p.walk%62.8),h:serHold(p.hold),a:p.act?{t:r2(p.act.t),d:p.act.dur,l:p.act.label}:0})),
   g:G.guests.map(g=>({i:g.id,k:g.kind,x:r1(g.x),y:r1(g.y),s:g.state,pa:r1(g.patience),mp:g.maxP,sk:g.skin,cl:g.cloth,h:g.hair,ty:g.type||0,d:g.desc||0,m:g.meal==null?-1:g.meal,
     hc:g.hasCard?1:0,cb:g.cardBy==null?-1:g.cardBy,r:g.room?g.room.no:0,mo:g.mood,sp:g.spot?SPOTS.indexOf(g.spot):-1,px:g.path[0]?r1(g.path[0].x):0,py:g.path[0]?r1(g.path[0].y):0})),
-  r:rooms.map(r=>[r.state,r.step,r.keyOut?1:0]),ev:NET.ev.slice(),mi:G.phase==='end'?G.mistakes.map(m=>[m.key,m.title,m.tip]):0,ct:G.phase==='end'?G.contrib.map(c=>[c.pts,c.in,c.out,c.clean,c.steps,c.bad]):0};}
+  r:rooms.map(r=>[r.state,r.step,r.keyOut?1:0]),ev:NET.ev.slice(),mi:G.phase==='end'?G.mistakes.map(m=>[m.key,m.title,m.tip]):0,ct:G.contrib.map(c=>[c.pts,c.in,c.out,c.clean,c.steps,c.bad])};}
 function netSendState(force){const now=performance.now();if(!force&&now-NET.stT<80)return;NET.stT=now;R_('state').set(snapshot());}
 function netSendInput(force){const p=G&&G.players[NET.mySlot];if(!p)return;const now=performance.now();if(!force&&now-NET.inT<66)return;
   const o={x:Math.round(p.x),y:Math.round(p.y),fx:r2(p.face.x),fy:r2(p.face.y),mv:Math.hypot(p.vx,p.vy)>25?1:0,a:NET.actSeq};
@@ -1137,6 +1144,7 @@ function netTick(){if(!G||G.mode!=='online')return;if(NET.role==='host')netSendS
 function applySnap(s){
   if(!s||!G||G.mode!=='online'||s.rd!==NET.round)return;
   G.t=s.t;G.score=s.sc;G.stats=s.st||{in:0,clean:0,bad:0};G.count=s.cn;
+  if(s.ct)G.contrib=s.ct.map(a=>({pts:a[0],in:a[1],out:a[2],clean:a[3],steps:a[4],bad:a[5]}));
   if(s.ph!=='end')G.phase=s.ph;
   (s.p||[]).forEach((a,i)=>{const p=G.players[i];if(!p)return;
     if(!p.local){p.tx=a.x;p.ty=a.y;p.face={x:a.fx,y:a.fy};p.walk=a.w;}
